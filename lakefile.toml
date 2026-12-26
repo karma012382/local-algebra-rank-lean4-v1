@@ -1,0 +1,10 @@
+name = "local-algebra-rank"
+version = "1.0.0"
+defaultTargets = ["LocalAlgebraRank"]
+moreLeanArgs = ["-j1"]
+leanOptions = {autoImplicit = false, warningAsError = true}
+
+[[lean_lib]]
+name = "LocalAlgebraRank"
+roots = ["LocalAlgebraRank"]
+globs = ["LocalAlgebraRank", "LocalAlgebraRank.+"]

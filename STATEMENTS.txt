@@ -1,0 +1,688 @@
+== definitions 71 (def 67, inductive 4) ==
+def LocalAlgebraRank.Assoc : {K : Type} → [LocalAlgebraRank.Field' K] → {N : Nat} → (Fin N → Fin N → Fin N → K) → Prop :=
+  fun {K} [LocalAlgebraRank.Field' K] {N} T =>
+  ∀ (x y z : Fin N → K) (k : Fin N),
+    Eq (LocalAlgebraRank.bilT T (LocalAlgebraRank.bilT T x y) z k)
+      (LocalAlgebraRank.bilT T x (LocalAlgebraRank.bilT T y z) k)
+
+def LocalAlgebraRank.BilinRankLE : {K : Type} →
+  [LocalAlgebraRank.Field' K] → {n : Nat} → ((Fin n → K) → (Fin n → K) → Fin n → K) → Nat → Prop :=
+  fun {K} [LocalAlgebraRank.Field' K] {n} μ r =>
+  Exists fun u =>
+    Exists fun v =>
+      Exists fun w =>
+        ∀ (x y : Fin n → K) (k : Fin n),
+          Eq (μ x y k)
+            (LocalAlgebraRank.fsum fun t =>
+              instHMul.hMul
+                (instHMul.hMul (LocalAlgebraRank.dot (u t) x) (LocalAlgebraRank.dot (v t) y))
+                (w t k))
+
+inductive LocalAlgebraRank.CAlg : {K : Type} →
+  [LocalAlgebraRank.Field' K] →
+    {N d : Nat} →
+      (Fin N → Fin N → Fin N → K) → (Fin N → K) → (Fin N → K) → (Fin N → Fin d → K) → Prop
+  | LocalAlgebraRank.CAlg.mk : ∀ {K : Type} [inst : LocalAlgebraRank.Field' K] {N d : Nat} {T : Fin N → Fin N → Fin N → K}
+  {e θ : Fin N → K} {E : Fin N → Fin d → K},
+  LocalAlgebraRank.Assoc T →
+    (∀ (x y : Fin N → K) (k : Fin N),
+        Eq (LocalAlgebraRank.bilT T x y k) (LocalAlgebraRank.bilT T y x k)) →
+      LocalAlgebraRank.UnitE T e →
+        Eq (LocalAlgebraRank.dot θ e) 1 →
+          (∀ (x y : Fin N → K),
+              Eq (LocalAlgebraRank.dot θ (LocalAlgebraRank.bilT T x y))
+                (instHMul.hMul (LocalAlgebraRank.dot θ x) (LocalAlgebraRank.dot θ y))) →
+            (∀ (x : Fin N → K),
+                Ne (LocalAlgebraRank.dot θ x) 0 →
+                  Exists fun x' => ∀ (k : Fin N), Eq (LocalAlgebraRank.bilT T x' x k) (e k)) →
+              (∀ (z : Fin d → K), Eq (LocalAlgebraRank.dot θ (LocalAlgebraRank.mv E z)) 0) →
+                (∀ (z : Fin d → K),
+                    (∀ (l : Fin N), Eq (LocalAlgebraRank.mv E z l) 0) → ∀ (j : Fin d), Eq (z j) 0) →
+                  (∀ (x : Fin N → K),
+                      Eq (LocalAlgebraRank.dot θ x) 0 →
+                        Exists fun z => ∀ (l : Fin N), Eq (x l) (LocalAlgebraRank.mv E z l)) →
+                    LocalAlgebraRank.CAlg T e θ E
+
+def LocalAlgebraRank.Decomp : {K : Type} →
+  [LocalAlgebraRank.Field' K] →
+    {n r : Nat} →
+      ((Fin n → K) → (Fin n → K) → Fin n → K) →
+        (Fin r → Fin n → K) → (Fin r → Fin n → K) → (Fin r → Fin n → K) → Prop :=
+  fun {K} [LocalAlgebraRank.Field' K] {n r} μ u v w =>
+  ∀ (x y : Fin n → K) (k : Fin n),
+    Eq (μ x y k)
+      (LocalAlgebraRank.fsum fun t =>
+        instHMul.hMul (instHMul.hMul (LocalAlgebraRank.dot (u t) x) (LocalAlgebraRank.dot (v t) y))
+          (w t k))
+
+def LocalAlgebraRank.ExactBilinRank : {K : Type} →
+  [LocalAlgebraRank.Field' K] → {n : Nat} → ((Fin n → K) → (Fin n → K) → Fin n → K) → Nat → Prop :=
+  fun {K} [LocalAlgebraRank.Field' K] {n} μ r =>
+  And (LocalAlgebraRank.BilinRankLE μ r)
+    (∀ (r' : Nat), LocalAlgebraRank.BilinRankLE μ r' → instLENat.le r r')
+
+inductive LocalAlgebraRank.F2 : Type
+  | LocalAlgebraRank.F2.e0 : LocalAlgebraRank.F2
+  | LocalAlgebraRank.F2.e1 : LocalAlgebraRank.F2
+
+def LocalAlgebraRank.F2.add : LocalAlgebraRank.F2 → LocalAlgebraRank.F2 → LocalAlgebraRank.F2 :=
+  fun x x_1 =>
+  LocalAlgebraRank.F2.add.match_1 (fun x x_2 => LocalAlgebraRank.F2) x x_1 (fun b => b)
+    (fun _ => LocalAlgebraRank.F2.e1) fun _ => LocalAlgebraRank.F2.e0
+
+def LocalAlgebraRank.F2.add.match_1 : (motive : LocalAlgebraRank.F2 → LocalAlgebraRank.F2 → Sort u_1) →
+  (x x_1 : LocalAlgebraRank.F2) →
+    ((b : LocalAlgebraRank.F2) → motive LocalAlgebraRank.F2.e0 b) →
+      (Unit → motive LocalAlgebraRank.F2.e1 LocalAlgebraRank.F2.e0) →
+        (Unit → motive LocalAlgebraRank.F2.e1 LocalAlgebraRank.F2.e1) → motive x x_1 :=
+  fun motive x x_1 h_1 h_2 h_3 =>
+  LocalAlgebraRank.F2.casesOn x (h_1 x_1)
+    (LocalAlgebraRank.F2.casesOn x_1 (h_2 Unit.unit) (h_3 Unit.unit))
+
+def LocalAlgebraRank.F2.casesOn : {motive : LocalAlgebraRank.F2 → Sort u} →
+  (t : LocalAlgebraRank.F2) →
+    motive LocalAlgebraRank.F2.e0 → motive LocalAlgebraRank.F2.e1 → motive t :=
+  fun {motive} t e0 e1 => LocalAlgebraRank.F2.rec e0 e1 t
+
+def LocalAlgebraRank.F2.isZ : LocalAlgebraRank.F2 → Bool :=
+  fun x => LocalAlgebraRank.F2.isZ.match_1 (fun x => Bool) x (fun _ => Bool.true) fun _ => Bool.false
+
+def LocalAlgebraRank.F2.isZ.match_1 : (motive : LocalAlgebraRank.F2 → Sort u_1) →
+  (x : LocalAlgebraRank.F2) →
+    (Unit → motive LocalAlgebraRank.F2.e0) → (Unit → motive LocalAlgebraRank.F2.e1) → motive x :=
+  fun motive x h_1 h_2 => LocalAlgebraRank.F2.casesOn x (h_1 Unit.unit) (h_2 Unit.unit)
+
+def LocalAlgebraRank.F2.mul : LocalAlgebraRank.F2 → LocalAlgebraRank.F2 → LocalAlgebraRank.F2 :=
+  fun x x_1 =>
+  LocalAlgebraRank.F2.mul.match_1 (fun x x_2 => LocalAlgebraRank.F2) x x_1
+    (fun x => LocalAlgebraRank.F2.e0) fun b => b
+
+def LocalAlgebraRank.F2.mul.match_1 : (motive : LocalAlgebraRank.F2 → LocalAlgebraRank.F2 → Sort u_1) →
+  (x x_1 : LocalAlgebraRank.F2) →
+    ((x : LocalAlgebraRank.F2) → motive LocalAlgebraRank.F2.e0 x) →
+      ((b : LocalAlgebraRank.F2) → motive LocalAlgebraRank.F2.e1 b) → motive x x_1 :=
+  fun motive x x_1 h_1 h_2 => LocalAlgebraRank.F2.casesOn x (h_1 x_1) (h_2 x_1)
+
+inductive LocalAlgebraRank.F4 : Type
+  | LocalAlgebraRank.F4.z : LocalAlgebraRank.F4
+  | LocalAlgebraRank.F4.o : LocalAlgebraRank.F4
+  | LocalAlgebraRank.F4.w : LocalAlgebraRank.F4
+  | LocalAlgebraRank.F4.w1 : LocalAlgebraRank.F4
+
+def LocalAlgebraRank.F4.add : LocalAlgebraRank.F4 → LocalAlgebraRank.F4 → LocalAlgebraRank.F4 :=
+  fun x x_1 =>
+  LocalAlgebraRank.F4.add.match_1 (fun x x_2 => LocalAlgebraRank.F4) x x_1 (fun b => b)
+    (fun _ => LocalAlgebraRank.F4.o) (fun _ => LocalAlgebraRank.F4.z)
+    (fun _ => LocalAlgebraRank.F4.w1) (fun _ => LocalAlgebraRank.F4.w)
+    (fun _ => LocalAlgebraRank.F4.w) (fun _ => LocalAlgebraRank.F4.w1)
+    (fun _ => LocalAlgebraRank.F4.z) (fun _ => LocalAlgebraRank.F4.o)
+    (fun _ => LocalAlgebraRank.F4.w1) (fun _ => LocalAlgebraRank.F4.w)
+    (fun _ => LocalAlgebraRank.F4.o) fun _ => LocalAlgebraRank.F4.z
+
+def LocalAlgebraRank.F4.add.match_1 : (motive : LocalAlgebraRank.F4 → LocalAlgebraRank.F4 → Sort u_1) →
+  (x x_1 : LocalAlgebraRank.F4) →
+    ((b : LocalAlgebraRank.F4) → motive LocalAlgebraRank.F4.z b) →
+      (Unit → motive LocalAlgebraRank.F4.o LocalAlgebraRank.F4.z) →
+        (Unit → motive LocalAlgebraRank.F4.o LocalAlgebraRank.F4.o) →
+          (Unit → motive LocalAlgebraRank.F4.o LocalAlgebraRank.F4.w) →
+            (Unit → motive LocalAlgebraRank.F4.o LocalAlgebraRank.F4.w1) →
+              (Unit → motive LocalAlgebraRank.F4.w LocalAlgebraRank.F4.z) →
+                (Unit → motive LocalAlgebraRank.F4.w LocalAlgebraRank.F4.o) →
+                  (Unit → motive LocalAlgebraRank.F4.w LocalAlgebraRank.F4.w) →
+                    (Unit → motive LocalAlgebraRank.F4.w LocalAlgebraRank.F4.w1) →
+                      (Unit → motive LocalAlgebraRank.F4.w1 LocalAlgebraRank.F4.z) →
+                        (Unit → motive LocalAlgebraRank.F4.w1 LocalAlgebraRank.F4.o) →
+                          (Unit → motive LocalAlgebraRank.F4.w1 LocalAlgebraRank.F4.w) →
+                            (Unit → motive LocalAlgebraRank.F4.w1 LocalAlgebraRank.F4.w1) →
+                              motive x x_1 :=
+  fun motive x x_1 h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 h_11 h_12 h_13 =>
+  LocalAlgebraRank.F4.casesOn x (h_1 x_1)
+    (LocalAlgebraRank.F4.casesOn x_1 (h_2 Unit.unit) (h_3 Unit.unit) (h_4 Unit.unit)
+      (h_5 Unit.unit))
+    (LocalAlgebraRank.F4.casesOn x_1 (h_6 Unit.unit) (h_7 Unit.unit) (h_8 Unit.unit)
+      (h_9 Unit.unit))
+    (LocalAlgebraRank.F4.casesOn x_1 (h_10 Unit.unit) (h_11 Unit.unit) (h_12 Unit.unit)
+      (h_13 Unit.unit))
+
+def LocalAlgebraRank.F4.casesOn : {motive : LocalAlgebraRank.F4 → Sort u} →
+  (t : LocalAlgebraRank.F4) →
+    motive LocalAlgebraRank.F4.z →
+      motive LocalAlgebraRank.F4.o →
+        motive LocalAlgebraRank.F4.w → motive LocalAlgebraRank.F4.w1 → motive t :=
+  fun {motive} t z o w w1 => LocalAlgebraRank.F4.rec z o w w1 t
+
+def LocalAlgebraRank.F4.inv : LocalAlgebraRank.F4 → LocalAlgebraRank.F4 :=
+  fun x =>
+  LocalAlgebraRank.F4.inv.match_1 (fun x => LocalAlgebraRank.F4) x (fun _ => LocalAlgebraRank.F4.z)
+    (fun _ => LocalAlgebraRank.F4.o) (fun _ => LocalAlgebraRank.F4.w1) fun _ =>
+    LocalAlgebraRank.F4.w
+
+def LocalAlgebraRank.F4.inv.match_1 : (motive : LocalAlgebraRank.F4 → Sort u_1) →
+  (x : LocalAlgebraRank.F4) →
+    (Unit → motive LocalAlgebraRank.F4.z) →
+      (Unit → motive LocalAlgebraRank.F4.o) →
+        (Unit → motive LocalAlgebraRank.F4.w) → (Unit → motive LocalAlgebraRank.F4.w1) → motive x :=
+  fun motive x h_1 h_2 h_3 h_4 =>
+  LocalAlgebraRank.F4.casesOn x (h_1 Unit.unit) (h_2 Unit.unit) (h_3 Unit.unit) (h_4 Unit.unit)
+
+def LocalAlgebraRank.F4.isZ : LocalAlgebraRank.F4 → Bool :=
+  fun x =>
+  LocalAlgebraRank.F4.inv.match_1 (fun x => Bool) x (fun _ => Bool.true) (fun _ => Bool.false)
+    (fun _ => Bool.false) fun _ => Bool.false
+
+def LocalAlgebraRank.F4.mul : LocalAlgebraRank.F4 → LocalAlgebraRank.F4 → LocalAlgebraRank.F4 :=
+  fun x x_1 =>
+  LocalAlgebraRank.F4.mul.match_1 (fun x x_2 => LocalAlgebraRank.F4) x x_1
+    (fun x => LocalAlgebraRank.F4.z) (fun b => b) (fun _ => LocalAlgebraRank.F4.z)
+    (fun _ => LocalAlgebraRank.F4.w) (fun _ => LocalAlgebraRank.F4.w1)
+    (fun _ => LocalAlgebraRank.F4.o) (fun _ => LocalAlgebraRank.F4.z)
+    (fun _ => LocalAlgebraRank.F4.w1) (fun _ => LocalAlgebraRank.F4.o) fun _ =>
+    LocalAlgebraRank.F4.w
+
+def LocalAlgebraRank.F4.mul.match_1 : (motive : LocalAlgebraRank.F4 → LocalAlgebraRank.F4 → Sort u_1) →
+  (x x_1 : LocalAlgebraRank.F4) →
+    ((x : LocalAlgebraRank.F4) → motive LocalAlgebraRank.F4.z x) →
+      ((b : LocalAlgebraRank.F4) → motive LocalAlgebraRank.F4.o b) →
+        (Unit → motive LocalAlgebraRank.F4.w LocalAlgebraRank.F4.z) →
+          (Unit → motive LocalAlgebraRank.F4.w LocalAlgebraRank.F4.o) →
+            (Unit → motive LocalAlgebraRank.F4.w LocalAlgebraRank.F4.w) →
+              (Unit → motive LocalAlgebraRank.F4.w LocalAlgebraRank.F4.w1) →
+                (Unit → motive LocalAlgebraRank.F4.w1 LocalAlgebraRank.F4.z) →
+                  (Unit → motive LocalAlgebraRank.F4.w1 LocalAlgebraRank.F4.o) →
+                    (Unit → motive LocalAlgebraRank.F4.w1 LocalAlgebraRank.F4.w) →
+                      (Unit → motive LocalAlgebraRank.F4.w1 LocalAlgebraRank.F4.w1) → motive x x_1 :=
+  fun motive x x_1 h_1 h_2 h_3 h_4 h_5 h_6 h_7 h_8 h_9 h_10 =>
+  LocalAlgebraRank.F4.casesOn x (h_1 x_1) (h_2 x_1)
+    (LocalAlgebraRank.F4.casesOn x_1 (h_3 Unit.unit) (h_4 Unit.unit) (h_5 Unit.unit)
+      (h_6 Unit.unit))
+    (LocalAlgebraRank.F4.casesOn x_1 (h_7 Unit.unit) (h_8 Unit.unit) (h_9 Unit.unit)
+      (h_10 Unit.unit))
+
+def LocalAlgebraRank.F5 : Type :=
+  Fin 5
+
+def LocalAlgebraRank.F5.add : LocalAlgebraRank.F5 → LocalAlgebraRank.F5 → LocalAlgebraRank.F5 :=
+  fun a b => LocalAlgebraRank.F5.mk (instHAdd.hAdd a.val b.val)
+
+def LocalAlgebraRank.F5.inv : LocalAlgebraRank.F5 → LocalAlgebraRank.F5 :=
+  fun a => LocalAlgebraRank.F5.mk (instHMul.hMul (instHMul.hMul a.val a.val) a.val)
+
+def LocalAlgebraRank.F5.isZ : LocalAlgebraRank.F5 → Bool :=
+  fun a => a.val.beq 0
+
+def LocalAlgebraRank.F5.mk : Nat → LocalAlgebraRank.F5 :=
+  fun v => ⟨instHMod.hMod v 5, ⋯⟩
+
+def LocalAlgebraRank.F5.mul : LocalAlgebraRank.F5 → LocalAlgebraRank.F5 → LocalAlgebraRank.F5 :=
+  fun a b => LocalAlgebraRank.F5.mk (instHMul.hMul a.val b.val)
+
+def LocalAlgebraRank.F5.neg : LocalAlgebraRank.F5 → LocalAlgebraRank.F5 :=
+  fun a => LocalAlgebraRank.F5.mk (instHSub.hSub 5 a.val)
+
+def LocalAlgebraRank.F5.val : LocalAlgebraRank.F5 → Nat :=
+  fun a => a.val
+
+def LocalAlgebraRank.F7 : Type :=
+  Fin 7
+
+def LocalAlgebraRank.F7.add : LocalAlgebraRank.F7 → LocalAlgebraRank.F7 → LocalAlgebraRank.F7 :=
+  fun a b => LocalAlgebraRank.F7.mk (instHAdd.hAdd a.val b.val)
+
+def LocalAlgebraRank.F7.inv : LocalAlgebraRank.F7 → LocalAlgebraRank.F7 :=
+  fun a =>
+  LocalAlgebraRank.F7.mk
+    (instHMul.hMul (instHMul.hMul (instHMul.hMul (instHMul.hMul a.val a.val) a.val) a.val) a.val)
+
+def LocalAlgebraRank.F7.isZ : LocalAlgebraRank.F7 → Bool :=
+  fun a => a.val.beq 0
+
+def LocalAlgebraRank.F7.mk : Nat → LocalAlgebraRank.F7 :=
+  fun v => ⟨instHMod.hMod v 7, ⋯⟩
+
+def LocalAlgebraRank.F7.mul : LocalAlgebraRank.F7 → LocalAlgebraRank.F7 → LocalAlgebraRank.F7 :=
+  fun a b => LocalAlgebraRank.F7.mk (instHMul.hMul a.val b.val)
+
+def LocalAlgebraRank.F7.neg : LocalAlgebraRank.F7 → LocalAlgebraRank.F7 :=
+  fun a => LocalAlgebraRank.F7.mk (instHSub.hSub 7 a.val)
+
+def LocalAlgebraRank.F7.val : LocalAlgebraRank.F7 → Nat :=
+  fun a => a.val
+
+inductive LocalAlgebraRank.Field' : Type → Type
+  | LocalAlgebraRank.Field'.mk : {K : Type} →
+  [toAdd : Add K] →
+    [toMul : Mul K] →
+      [toNeg : Neg K] →
+        [toSub : Sub K] →
+          (zero one : K) →
+            (inv : K → K) →
+              (isZ : K → Bool) →
+                (∀ (a b : K), Eq (instHAdd.hAdd a b) (instHAdd.hAdd b a)) →
+                  (∀ (a b c : K),
+                      Eq (instHAdd.hAdd (instHAdd.hAdd a b) c)
+                        (instHAdd.hAdd a (instHAdd.hAdd b c))) →
+                    (∀ (a : K), Eq (instHAdd.hAdd zero a) a) →
+                      (∀ (a : K), Eq (instHAdd.hAdd (toNeg.neg a) a) zero) →
+                        (∀ (a b : K), Eq (instHSub.hSub a b) (instHAdd.hAdd a (toNeg.neg b))) →
+                          (∀ (a b : K), Eq (instHMul.hMul a b) (instHMul.hMul b a)) →
+                            (∀ (a b c : K),
+                                Eq (instHMul.hMul (instHMul.hMul a b) c)
+                                  (instHMul.hMul a (instHMul.hMul b c))) →
+                              (∀ (a : K), Eq (instHMul.hMul one a) a) →
+                                (∀ (a b c : K),
+                                    Eq (instHMul.hMul (instHAdd.hAdd a b) c)
+                                      (instHAdd.hAdd (instHMul.hMul a c) (instHMul.hMul b c))) →
+                                  (∀ (a : K), Eq (isZ a) Bool.true → Eq a zero) →
+                                    (∀ (a : K),
+                                        Eq (isZ a) Bool.false → Eq (instHMul.hMul a (inv a)) one) →
+                                      Ne one zero → LocalAlgebraRank.Field' K
+
+def LocalAlgebraRank.Field'.one : {K : Type} → [self : LocalAlgebraRank.Field' K] → K :=
+  fun K [self : LocalAlgebraRank.Field' K] => self.6
+
+def LocalAlgebraRank.Field'.toAdd : {K : Type} → [self : LocalAlgebraRank.Field' K] → Add K :=
+  fun K [self : LocalAlgebraRank.Field' K] => self.1
+
+def LocalAlgebraRank.Field'.toMul : {K : Type} → [self : LocalAlgebraRank.Field' K] → Mul K :=
+  fun K [self : LocalAlgebraRank.Field' K] => self.2
+
+def LocalAlgebraRank.Field'.zero : {K : Type} → [self : LocalAlgebraRank.Field' K] → K :=
+  fun K [self : LocalAlgebraRank.Field' K] => self.5
+
+def LocalAlgebraRank.Plc : {K : Type} →
+  [LocalAlgebraRank.Field' K] → {N : Nat} → (Fin N → Fin N → Fin N → K) → (Fin N → K) → Prop :=
+  fun {K} [LocalAlgebraRank.Field' K] {N} T e =>
+  Exists fun U =>
+    Exists fun V =>
+      Exists fun Z1 =>
+        Exists fun Z2 =>
+          Exists fun k0 =>
+            Exists fun l0 =>
+              And (∀ (q : Fin N), Eq (U k0 q) (e q))
+                (And (∀ (q : Fin N), Eq (V l0 q) (e q))
+                  (And
+                    (∀ (φ : Fin N → K),
+                      (∀ (k : Fin N), Eq (LocalAlgebraRank.dot φ (U k)) 0) →
+                        ∀ (i : Fin N), Eq (φ i) 0)
+                    (And
+                      (∀ (φ : Fin N → K),
+                        (∀ (l : Fin N), Eq (LocalAlgebraRank.dot φ (V l)) 0) →
+                          ∀ (i : Fin N), Eq (φ i) 0)
+                      (∀ (k l : Fin N),
+                        Exists fun c =>
+                          Exists fun c' =>
+                            ∀ (q : Fin N),
+                              Eq (LocalAlgebraRank.bilT T (U k) (V l) q)
+                                (instHAdd.hAdd (instHMul.hMul c (Z1 k q))
+                                  (instHMul.hMul c' (Z2 l q)))))))
+
+def LocalAlgebraRank.UnitE : {K : Type} →
+  [LocalAlgebraRank.Field' K] → {N : Nat} → (Fin N → Fin N → Fin N → K) → (Fin N → K) → Prop :=
+  fun {K} [LocalAlgebraRank.Field' K] {N} T e =>
+  And (∀ (x : Fin N → K) (k : Fin N), Eq (LocalAlgebraRank.bilT T e x k) (x k))
+    (∀ (x : Fin N → K) (k : Fin N), Eq (LocalAlgebraRank.bilT T x e k) (x k))
+
+def LocalAlgebraRank.bilT : {K : Type} →
+  [LocalAlgebraRank.Field' K] →
+    {N : Nat} → (Fin N → Fin N → Fin N → K) → (Fin N → K) → (Fin N → K) → Fin N → K :=
+  fun {K} [LocalAlgebraRank.Field' K] {N} T x y k =>
+  LocalAlgebraRank.fsum fun i =>
+    LocalAlgebraRank.fsum fun j => instHMul.hMul (instHMul.hMul (x i) (y j)) (T i j k)
+
+def LocalAlgebraRank.dot : {K : Type} → [LocalAlgebraRank.Field' K] → {n : Nat} → (Fin n → K) → (Fin n → K) → K :=
+  fun {K} [LocalAlgebraRank.Field' K] {n} u x =>
+  LocalAlgebraRank.fsum fun i => instHMul.hMul (u i) (x i)
+
+def LocalAlgebraRank.fsum : {K : Type} → [LocalAlgebraRank.Field' K] → {n : Nat} → (Fin n → K) → K :=
+  fun {K} [LocalAlgebraRank.Field' K] x x_1 =>
+  Nat.brecOn (motive := fun x => (Fin x → K) → K) x LocalAlgebraRank.fsum._f x_1
+
+def LocalAlgebraRank.fsum._f : {K : Type} →
+  [LocalAlgebraRank.Field' K] →
+    (x : Nat) → Nat.below (motive := fun x => (Fin x → K) → K) x → (Fin x → K) → K :=
+  fun {K} [LocalAlgebraRank.Field' K] x f x_1 =>
+  LocalAlgebraRank.fsum.match_1 (fun x x_2 => Nat.below (motive := fun x => (Fin x → K) → K) x → K)
+    x x_1 (fun x x_2 => 0) (fun n f x => instHAdd.hAdd (f ⟨0, ⋯⟩) (x.1 fun i => f i.succ)) f
+
+def LocalAlgebraRank.fsum.match_1 : {K : Type} →
+  (motive : (x : Nat) → (Fin x → K) → Sort u_1) →
+    (x : Nat) →
+      (x_1 : Fin x → K) →
+        ((x : Fin 0 → K) → motive 0 x) →
+          ((n : Nat) → (f : Fin (instHAdd.hAdd n 1) → K) → motive n.succ f) → motive x x_1 :=
+  fun {K} motive x x_1 h_1 h_2 =>
+  Nat.casesOn (motive := fun x => (x_2 : Fin x → K) → motive x x_2) x (fun x => h_1 x)
+    (fun n x => h_2 n x) x_1
+
+def LocalAlgebraRank.instF2 : LocalAlgebraRank.Field' LocalAlgebraRank.F2 :=
+  { add := LocalAlgebraRank.F2.add, mul := LocalAlgebraRank.F2.mul, neg := fun a => a,
+  sub := LocalAlgebraRank.F2.add, zero := LocalAlgebraRank.F2.e0, one := LocalAlgebraRank.F2.e1,
+  inv := fun a => a, isZ := LocalAlgebraRank.F2.isZ, add_comm := LocalAlgebraRank.F2.add_comm',
+  add_assoc := LocalAlgebraRank.F2.add_assoc', zero_add := LocalAlgebraRank.F2.zero_add',
+  neg_add := LocalAlgebraRank.F2.neg_add', sub_eq := LocalAlgebraRank.instF2._proof_1,
+  mul_comm := LocalAlgebraRank.F2.mul_comm', mul_assoc := LocalAlgebraRank.F2.mul_assoc',
+  one_mul := LocalAlgebraRank.F2.one_mul', add_mul := LocalAlgebraRank.F2.add_mul',
+  isZ_true := LocalAlgebraRank.F2.isZ_true', mul_inv := LocalAlgebraRank.F2.mul_inv',
+  one_ne_zero := LocalAlgebraRank.F2.one_ne_zero' }
+
+def LocalAlgebraRank.instF4 : LocalAlgebraRank.Field' LocalAlgebraRank.F4 :=
+  { add := LocalAlgebraRank.F4.add, mul := LocalAlgebraRank.F4.mul, neg := fun a => a,
+  sub := LocalAlgebraRank.F4.add, zero := LocalAlgebraRank.F4.z, one := LocalAlgebraRank.F4.o,
+  inv := LocalAlgebraRank.F4.inv, isZ := LocalAlgebraRank.F4.isZ,
+  add_comm := LocalAlgebraRank.F4.add_comm', add_assoc := LocalAlgebraRank.F4.add_assoc',
+  zero_add := LocalAlgebraRank.F4.zero_add', neg_add := LocalAlgebraRank.F4.neg_add',
+  sub_eq := LocalAlgebraRank.instF4._proof_1, mul_comm := LocalAlgebraRank.F4.mul_comm',
+  mul_assoc := LocalAlgebraRank.F4.mul_assoc', one_mul := LocalAlgebraRank.F4.one_mul',
+  add_mul := LocalAlgebraRank.F4.add_mul', isZ_true := LocalAlgebraRank.F4.isZ_true',
+  mul_inv := LocalAlgebraRank.F4.mul_inv', one_ne_zero := LocalAlgebraRank.F4.one_ne_zero' }
+
+def LocalAlgebraRank.instF5 : LocalAlgebraRank.Field' LocalAlgebraRank.F5 :=
+  { add := LocalAlgebraRank.F5.add, mul := LocalAlgebraRank.F5.mul, neg := LocalAlgebraRank.F5.neg,
+  sub := fun a b => a.add b.neg, zero := LocalAlgebraRank.F5.mk 0, one := LocalAlgebraRank.F5.mk 1,
+  inv := LocalAlgebraRank.F5.inv, isZ := LocalAlgebraRank.F5.isZ,
+  add_comm := LocalAlgebraRank.F5.add_comm', add_assoc := LocalAlgebraRank.F5.add_assoc',
+  zero_add := LocalAlgebraRank.F5.zero_add', neg_add := LocalAlgebraRank.F5.neg_add',
+  sub_eq := LocalAlgebraRank.instF5._proof_1, mul_comm := LocalAlgebraRank.F5.mul_comm',
+  mul_assoc := LocalAlgebraRank.F5.mul_assoc', one_mul := LocalAlgebraRank.F5.one_mul',
+  add_mul := LocalAlgebraRank.F5.add_mul', isZ_true := LocalAlgebraRank.F5.isZ_true',
+  mul_inv := LocalAlgebraRank.F5.mul_inv', one_ne_zero := LocalAlgebraRank.F5.one_ne_zero' }
+
+def LocalAlgebraRank.instF7 : LocalAlgebraRank.Field' LocalAlgebraRank.F7 :=
+  { add := LocalAlgebraRank.F7.add, mul := LocalAlgebraRank.F7.mul, neg := LocalAlgebraRank.F7.neg,
+  sub := fun a b => a.add b.neg, zero := LocalAlgebraRank.F7.mk 0, one := LocalAlgebraRank.F7.mk 1,
+  inv := LocalAlgebraRank.F7.inv, isZ := LocalAlgebraRank.F7.isZ,
+  add_comm := LocalAlgebraRank.F7.add_comm', add_assoc := LocalAlgebraRank.F7.add_assoc',
+  zero_add := LocalAlgebraRank.F7.zero_add', neg_add := LocalAlgebraRank.F7.neg_add',
+  sub_eq := LocalAlgebraRank.instF7._proof_1, mul_comm := LocalAlgebraRank.F7.mul_comm',
+  mul_assoc := LocalAlgebraRank.F7.mul_assoc', one_mul := LocalAlgebraRank.F7.one_mul',
+  add_mul := LocalAlgebraRank.F7.add_mul', isZ_true := LocalAlgebraRank.F7.isZ_true',
+  mul_inv := LocalAlgebraRank.F7.mul_inv', one_ne_zero := LocalAlgebraRank.F7.one_ne_zero' }
+
+def LocalAlgebraRank.instOfNatField : {K : Type} → [LocalAlgebraRank.Field' K] → (n : Nat) → OfNat K n :=
+  fun {K} [LocalAlgebraRank.Field' K] n => { ofNat := LocalAlgebraRank.natF n }
+
+def LocalAlgebraRank.jT : (K : Type) →
+  [LocalAlgebraRank.Field' K] →
+    (s : Nat) → Fin (instHAdd.hAdd s 2) → Fin (instHAdd.hAdd s 2) → Fin (instHAdd.hAdd s 2) → K :=
+  fun K [LocalAlgebraRank.Field' K] s i j k =>
+  ite (Eq (LocalAlgebraRank.jcoef s i.val j.val k.val) Bool.true) 1 0
+
+def LocalAlgebraRank.jTK : (K : Type) →
+  [LocalAlgebraRank.Field' K] →
+    (s k : Nat) → Fin (instHAdd.hAdd s k) → Fin (instHAdd.hAdd s k) → Fin (instHAdd.hAdd s k) → K :=
+  fun K [LocalAlgebraRank.Field' K] s k i j l =>
+  ite (Eq (LocalAlgebraRank.jcoefK s k i.val j.val l.val) Bool.true) 1 0
+
+def LocalAlgebraRank.jcoef : Nat → Nat → Nat → Nat → Bool :=
+  fun s i j k =>
+  LocalAlgebraRank.jcoefK.match_1 (fun x => Bool) (LocalAlgebraRank.jprod s i j) (fun l => l.beq k)
+    fun _ => Bool.false
+
+def LocalAlgebraRank.jcoefK : Nat → Nat → Nat → Nat → Nat → Bool :=
+  fun s k i j l =>
+  LocalAlgebraRank.jcoefK.match_1 (fun x => Bool) (LocalAlgebraRank.jprodK s k i j)
+    (fun m => m.beq l) fun _ => Bool.false
+
+def LocalAlgebraRank.jcoefK.match_1 : (motive : Option Nat → Sort u_1) →
+  (x : Option Nat) → ((m : Nat) → motive (Option.some m)) → (Unit → motive Option.none) → motive x :=
+  fun motive x h_1 h_2 => Option.casesOn x (h_2 Unit.unit) fun val => h_1 val
+
+def LocalAlgebraRank.jprod : Nat → Nat → Nat → Option Nat :=
+  fun s i j =>
+  ite (instLENat.le s i)
+    (ite (instLENat.le s j) Option.none
+      (ite (instLTNat.lt (instHAdd.hAdd (instHSub.hSub i s) j) 2)
+        (Option.some (instHAdd.hAdd s (instHAdd.hAdd (instHSub.hSub i s) j))) Option.none))
+    (ite (instLENat.le s j)
+      (ite (instLTNat.lt (instHAdd.hAdd i (instHSub.hSub j s)) 2)
+        (Option.some (instHAdd.hAdd s (instHAdd.hAdd i (instHSub.hSub j s)))) Option.none)
+      (ite (instLTNat.lt (instHAdd.hAdd i j) s) (Option.some (instHAdd.hAdd i j)) Option.none))
+
+def LocalAlgebraRank.jprodK : Nat → Nat → Nat → Nat → Option Nat :=
+  fun s k i j =>
+  ite (instLENat.le s i)
+    (ite (instLENat.le s j) Option.none
+      (ite (instLTNat.lt (instHAdd.hAdd (instHSub.hSub i s) j) k)
+        (Option.some (instHAdd.hAdd s (instHAdd.hAdd (instHSub.hSub i s) j))) Option.none))
+    (ite (instLENat.le s j)
+      (ite (instLTNat.lt (instHAdd.hAdd i (instHSub.hSub j s)) k)
+        (Option.some (instHAdd.hAdd s (instHAdd.hAdd i (instHSub.hSub j s)))) Option.none)
+      (ite (instLTNat.lt (instHAdd.hAdd i j) s) (Option.some (instHAdd.hAdd i j)) Option.none))
+
+def LocalAlgebraRank.mulJ : (K : Type) →
+  [LocalAlgebraRank.Field' K] →
+    (s : Nat) →
+      (Fin (instHAdd.hAdd s 2) → K) → (Fin (instHAdd.hAdd s 2) → K) → Fin (instHAdd.hAdd s 2) → K :=
+  fun K [LocalAlgebraRank.Field' K] s x y k =>
+  LocalAlgebraRank.fsum fun i =>
+    LocalAlgebraRank.fsum fun j =>
+      instHMul.hMul (instHMul.hMul (x i) (y j)) (LocalAlgebraRank.jT K s i j k)
+
+def LocalAlgebraRank.mulJK : (K : Type) →
+  [LocalAlgebraRank.Field' K] →
+    (s k : Nat) →
+      (Fin (instHAdd.hAdd s k) → K) → (Fin (instHAdd.hAdd s k) → K) → Fin (instHAdd.hAdd s k) → K :=
+  fun K [LocalAlgebraRank.Field' K] s k x y l =>
+  LocalAlgebraRank.fsum fun i =>
+    LocalAlgebraRank.fsum fun j =>
+      instHMul.hMul (instHMul.hMul (x i) (y j)) (LocalAlgebraRank.jTK K s k i j l)
+
+def LocalAlgebraRank.mv : {K : Type} →
+  [LocalAlgebraRank.Field' K] → {a b : Nat} → (Fin a → Fin b → K) → (Fin b → K) → Fin a → K :=
+  fun {K} [LocalAlgebraRank.Field' K] {a b} M x i => LocalAlgebraRank.dot (M i) x
+
+def LocalAlgebraRank.natF : {K : Type} → [LocalAlgebraRank.Field' K] → Nat → K :=
+  fun {K} [LocalAlgebraRank.Field' K] x => Nat.brecOn x LocalAlgebraRank.natF._f
+
+def LocalAlgebraRank.natF._f : {K : Type} → [LocalAlgebraRank.Field' K] → (x : Nat) → Nat.below x → K :=
+  fun {K} [inst : LocalAlgebraRank.Field' K] x f =>
+  LocalAlgebraRank.natF.match_1 (fun x => Nat.below x → K) x (fun _ x => inst.zero)
+    (fun _ x => inst.one) (fun n x => instHAdd.hAdd x.1 inst.one) f
+
+def LocalAlgebraRank.natF.match_1 : (motive : Nat → Sort u_1) →
+  (x : Nat) → (Unit → motive 0) → (Unit → motive 1) → ((n : Nat) → motive n.succ.succ) → motive x :=
+  fun motive x h_1 h_2 h_3 =>
+  Nat.casesOn x (h_1 Unit.unit) fun n => Nat.casesOn n (h_2 Unit.unit) fun n => h_3 n
+
+def LocalAlgebraRank.oneJ : {K : Type} → [LocalAlgebraRank.Field' K] → {n : Nat} → Fin n → K :=
+  fun {K} [LocalAlgebraRank.Field' K] {n} i => ite (Eq i.val 0) 1 0
+
+def LocalAlgebraRank.w43 : {K : Type} → [LocalAlgebraRank.Field' K] → K → K → K → K → K → Fin 7 → K :=
+  fun {K} [LocalAlgebraRank.Field' K] a2 a3 c0 c1 c2 l =>
+  ite (Eq l.val 0) 0
+    (ite (Eq l.val 1) 0
+      (ite (Eq l.val 2) a2 (ite (Eq l.val 3) a3 (ite (Eq l.val 4) c0 (ite (Eq l.val 5) c1 c2)))))
+
+def LocalAlgebraRank.w44 : {K : Type} → [LocalAlgebraRank.Field' K] → K → K → K → K → K → K → Fin 8 → K :=
+  fun {K} [LocalAlgebraRank.Field' K] a2 a3 c0 c1 c2 c3 l =>
+  ite (Eq l.val 0) 0
+    (ite (Eq l.val 1) 0
+      (ite (Eq l.val 2) a2
+        (ite (Eq l.val 3) a3 (ite (Eq l.val 4) c0 (ite (Eq l.val 5) c1 (ite (Eq l.val 6) c2 c3))))))
+
+== theorems 37 ==
+theorem LocalAlgebraRank.j2_lower : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s : Nat},
+  instLENat.le 3 s →
+    ∀ {r : Nat},
+      LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJ K s) r →
+        instLENat.le (instHMul.hMul 2 (instHAdd.hAdd s 2)) r
+
+theorem LocalAlgebraRank.j2_upper : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s : Nat},
+  instLENat.le 3 s →
+    ∀ (q : Fin (instHSub.hSub (instHMul.hMul 2 s) 5) → K),
+      (∀ (i j : Fin (instHSub.hSub (instHMul.hMul 2 s) 5)), Eq (q i) (q j) → Eq i j) →
+        LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJ K s)
+          (instHMul.hMul 2 (instHAdd.hAdd s 2))
+
+theorem LocalAlgebraRank.j2_exact : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s : Nat},
+  instLENat.le 3 s →
+    ∀ (q : Fin (instHSub.hSub (instHMul.hMul 2 s) 5) → K),
+      (∀ (i j : Fin (instHSub.hSub (instHMul.hMul 2 s) 5)), Eq (q i) (q j) → Eq i j) →
+        LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJ K s)
+          (instHMul.hMul 2 (instHAdd.hAdd s 2))
+
+theorem LocalAlgebraRank.j2_exact_s3 : ∀ {K : Type} [P : LocalAlgebraRank.Field' K],
+  LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJ K 3) 10
+
+theorem LocalAlgebraRank.j42_upper13 : LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJ LocalAlgebraRank.F2 4) 13
+
+theorem LocalAlgebraRank.j42_no12 : Not (LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJ LocalAlgebraRank.F2 4) 12)
+
+theorem LocalAlgebraRank.j42_f2_lower : ∀ (r : Nat),
+  LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJ LocalAlgebraRank.F2 4) r → instLENat.le 13 r
+
+theorem LocalAlgebraRank.j42_f2_exact_13 : LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJ LocalAlgebraRank.F2 4) 13
+
+theorem LocalAlgebraRank.lemma3 : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {N d : Nat} {T : Fin N → Fin N → Fin N → K}
+  {e θ : Fin N → K} {E : Fin N → Fin d → K},
+  LocalAlgebraRank.CAlg T e θ E →
+    ∀ {r : Nat},
+      Eq (instHAdd.hAdd d N) r →
+        instLENat.le (instHAdd.hAdd r 1) (instHAdd.hAdd N N) →
+          Not (LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.bilT T) r) →
+            ∀ {u v w : Fin (instHAdd.hAdd r 1) → Fin N → K},
+              LocalAlgebraRank.Decomp (LocalAlgebraRank.bilT T) u v w → LocalAlgebraRank.Plc T e
+
+theorem LocalAlgebraRank.j43_lower_14 : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {r : Nat},
+  LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K 4 3) r → instLENat.le 14 r
+
+theorem LocalAlgebraRank.j43_upper_char_ne2 : ∀ {K : Type} [P : LocalAlgebraRank.Field' K],
+  Ne 2 0 →
+    ∀ (q : Fin 5 → K),
+      (∀ (i j : Fin 5), Eq (q i) (q j) → Eq i j) →
+        LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K 4 3) 14
+
+theorem LocalAlgebraRank.j43_exact_14 : ∀ {K : Type} [P : LocalAlgebraRank.Field' K],
+  Ne 2 0 →
+    ∀ (q : Fin 5 → K),
+      (∀ (i j : Fin 5), Eq (q i) (q j) → Eq i j) →
+        LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJK K 4 3) 14
+
+theorem LocalAlgebraRank.j44_lower_16 : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {r : Nat},
+  LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K 4 4) r → instLENat.le 16 r
+
+theorem LocalAlgebraRank.j44_upper_char_ne2 : ∀ {K : Type} [P : LocalAlgebraRank.Field' K],
+  Ne 2 0 →
+    ∀ (q : Fin 7 → K),
+      (∀ (i j : Fin 7), Eq (q i) (q j) → Eq i j) →
+        LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K 4 4) 16
+
+theorem LocalAlgebraRank.j44_exact_16 : ∀ {K : Type} [P : LocalAlgebraRank.Field' K],
+  Ne 2 0 →
+    ∀ (q : Fin 7 → K),
+      (∀ (i j : Fin 7), Eq (q i) (q j) → Eq i j) →
+        LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJK K 4 4) 16
+
+theorem LocalAlgebraRank.j43_char2_sq_collapse : ∀ {K : Type} [P : LocalAlgebraRank.Field' K],
+  Eq 2 0 →
+    ∀ (a2 a3 c0 c1 c2 : K) (l : Fin (instHAdd.hAdd 4 3)),
+      Eq
+        (LocalAlgebraRank.mulJK K 4 3 (LocalAlgebraRank.w43 a2 a3 c0 c1 c2)
+          (LocalAlgebraRank.w43 a2 a3 c0 c1 c2) l)
+        0
+
+theorem LocalAlgebraRank.j44_char2_sq_collapse : ∀ {K : Type} [P : LocalAlgebraRank.Field' K],
+  Eq 2 0 →
+    ∀ (a2 a3 c0 c1 c2 c3 : K) (l : Fin (instHAdd.hAdd 4 4)),
+      Eq
+        (LocalAlgebraRank.mulJK K 4 4 (LocalAlgebraRank.w44 a2 a3 c0 c1 c2 c3)
+          (LocalAlgebraRank.w44 a2 a3 c0 c1 c2 c3) l)
+        0
+
+theorem LocalAlgebraRank.mulJK_comm : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] (s k : Nat) (x y : Fin (instHAdd.hAdd s k) → K)
+  (l : Fin (instHAdd.hAdd s k)),
+  Eq (LocalAlgebraRank.mulJK K s k x y l) (LocalAlgebraRank.mulJK K s k y x l)
+
+theorem LocalAlgebraRank.mulJK_assoc : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s k : Nat},
+  instLENat.le k s →
+    ∀ (x y z : Fin (instHAdd.hAdd s k) → K) (l : Fin (instHAdd.hAdd s k)),
+      Eq (LocalAlgebraRank.mulJK K s k (LocalAlgebraRank.mulJK K s k x y) z l)
+        (LocalAlgebraRank.mulJK K s k x (LocalAlgebraRank.mulJK K s k y z) l)
+
+theorem LocalAlgebraRank.mulJK_one : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s k : Nat},
+  instLENat.le 1 s →
+    ∀ (x : Fin (instHAdd.hAdd s k) → K) (l : Fin (instHAdd.hAdd s k)),
+      And (Eq (LocalAlgebraRank.mulJK K s k LocalAlgebraRank.oneJ x l) (x l))
+        (Eq (LocalAlgebraRank.mulJK K s k x LocalAlgebraRank.oneJ l) (x l))
+
+theorem LocalAlgebraRank.mulJK_two : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] (s : Nat),
+  Eq (LocalAlgebraRank.mulJK K s 2) (LocalAlgebraRank.mulJ K s)
+
+theorem LocalAlgebraRank.j_peel_s : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s k r : Nat},
+  instLENat.le k s →
+    instLENat.le 1 s →
+      LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K (instHAdd.hAdd s 1) k) r →
+        And (instLENat.le 2 r)
+          (LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K s k) (instHSub.hSub r 2))
+
+theorem LocalAlgebraRank.j_peel_k : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s k r : Nat},
+  instLENat.le (instHAdd.hAdd k 1) s →
+    LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K s (instHAdd.hAdd k 1)) r →
+      And (instLENat.le 2 r)
+        (LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K s k) (instHSub.hSub r 2))
+
+theorem LocalAlgebraRank.j_excess_mono : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s k s₀ k₀ r : Nat},
+  instLENat.le s₀ s →
+    instLENat.le k₀ k →
+      instLENat.le k₀ s₀ →
+        instLENat.le k s →
+          instLENat.le 1 k₀ →
+            LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K s k) r →
+              And
+                (instLENat.le
+                  (instHMul.hMul 2 (instHAdd.hAdd (instHSub.hSub s s₀) (instHSub.hSub k k₀))) r)
+                (LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K s₀ k₀)
+                  (instHSub.hSub r
+                    (instHMul.hMul 2 (instHAdd.hAdd (instHSub.hSub s s₀) (instHSub.hSub k k₀)))))
+
+theorem LocalAlgebraRank.jsk_lower_all_fields : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s k r : Nat},
+  instLENat.le 2 k →
+    instLENat.le k s →
+      instLENat.le 3 s →
+        LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K s k) r →
+          instLENat.le (instHMul.hMul 2 (instHAdd.hAdd s k)) r
+
+theorem LocalAlgebraRank.jsk_lower_as : ∀ {K : Type} [P : LocalAlgebraRank.Field' K] {s k r : Nat},
+  instLENat.le 1 k →
+    instLENat.le k s →
+      LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK K s k) r →
+        instLENat.le (instHMul.hMul 2 (instHAdd.hAdd s k)) (instHAdd.hAdd r 1)
+
+theorem LocalAlgebraRank.j22_f5_exact_7 : LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJK LocalAlgebraRank.F5 2 2) 7
+
+theorem LocalAlgebraRank.j22_ge8_fails_F5 : Not
+  (∀ (r : Nat),
+    LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK LocalAlgebraRank.F5 2 2) r →
+      instLENat.le (instHMul.hMul 2 (instHAdd.hAdd 2 2)) r)
+
+theorem LocalAlgebraRank.f2_j33_no12 : Not (LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK LocalAlgebraRank.F2 3 3) 12)
+
+theorem LocalAlgebraRank.f2_j33_lower : ∀ (r : Nat),
+  LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK LocalAlgebraRank.F2 3 3) r →
+    instLENat.le 13 r
+
+theorem LocalAlgebraRank.f2_below_threshold_all : ∀ {s k : Nat},
+  instLENat.le 2 k →
+    instLENat.le k s →
+      instLENat.le 6 (instHAdd.hAdd s k) →
+        ∀ (r : Nat),
+          LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK LocalAlgebraRank.F2 s k) r →
+            instLENat.le (instHAdd.hAdd (instHMul.hMul 2 (instHAdd.hAdd s k)) 1) r
+
+theorem LocalAlgebraRank.f4_j33_exact_12 : LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJK LocalAlgebraRank.F4 3 3) 12
+
+theorem LocalAlgebraRank.peel_s_needs_pos : Not
+  (∀ (r : Nat),
+    LocalAlgebraRank.BilinRankLE (LocalAlgebraRank.mulJK LocalAlgebraRank.F2 (instHAdd.hAdd 0 1) 0)
+        r →
+      instLENat.le 2 r)
+
+theorem LocalAlgebraRank.two_ne_zero_F5 : Ne 2 0
+
+theorem LocalAlgebraRank.two_ne_zero_F7 : Ne 2 0
+
+theorem LocalAlgebraRank.j43_exact_F5 : LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJK LocalAlgebraRank.F5 4 3) 14
+
+theorem LocalAlgebraRank.j44_exact_F7 : LocalAlgebraRank.ExactBilinRank (LocalAlgebraRank.mulJK LocalAlgebraRank.F7 4 4) 16
+
+STATEMENTS definitions=71 def=67 inductive=4 theorems=37 outside=0

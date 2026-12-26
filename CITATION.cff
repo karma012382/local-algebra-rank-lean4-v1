@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite it as below."
+type: software
+title: "local-algebra-rank-lean4: bilinear rank of the local algebras J_{s,k} in Lean 4"
+version: "1.0.0"
+date-released: 2026-12-26
+license: MIT
+authors:
+  - name: "KΛRMA Research"
+    email: KARMA082@proton.me
+abstract: >-
+  Axiom-free Lean 4 (v4.37.1, no Mathlib) proofs of bounds and exact values for the bilinear
+  rank of the local algebras J_{s,k} = K[X, ε]/(X^s, ε^2, X^k ε) over arbitrary fields
+  and over small finite fields.
+keywords:
+  - bilinear rank
+  - local algebras
+  - algebraic complexity
+  - Lean 4
