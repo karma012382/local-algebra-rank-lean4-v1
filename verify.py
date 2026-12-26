@@ -63,7 +63,7 @@ SCAN_PINS = {'modules': 86, 'decls': 5590, 'theorems': 3611, 'aux': 54, 'reach':
              'bad': 0}
 STMT_PINS = {'definitions': 71, 'def': 67, 'inductive': 4, 'theorems': 37, 'outside': 0}
 NANODA_DECLS = 6597
-CHECKER_CHECKS = 11403
+CHECKER_CHECKS = 11024
 LISTED_FILES = 100      # files listed in SHA256SUMS.txt (every file except SHA256SUMS.txt itself)
 
 REQUIRED = ['README.md', 'PROOFS.md', 'LICENSE', 'lean-toolchain', '.gitattributes', 'lakefile.toml',
@@ -81,9 +81,9 @@ name = "LocalAlgebraRank"
 roots = ["LocalAlgebraRank"]
 globs = ["LocalAlgebraRank", "LocalAlgebraRank.+"]
 '''
-CITATION_LINES = ['cff-version: 1.2.0', 'type: software', 'version: "1.0.0"', 'date-released: 2026-12-26',
+CITATION_LINES = ['cff-version: 1.2.0', 'type: software', 'version: "1.0.1"', 'date-released: 2026-12-26',
                   'license: MIT', '  - name: "K\u039bRMA Research"', '    email: KARMA082@proton.me']
-IGNORED_TOP = {'.lake', 'lake-manifest.json'}
+IGNORED_TOP = {'.git', '.lake', 'lake-manifest.json'}
 IGNORED_ANY = {'__pycache__'}
 
 # words that must not occur in Lean code (comments and strings removed first)
@@ -381,7 +381,7 @@ def check_checker():
     m = re.search(r'^CHECKS=(\d+)$', out, re.M)
     need(m is not None and int(m.group(1)) == CHECKER_CHECKS, 'integer checker: CHECKS differs from %d' % CHECKER_CHECKS)
     return 'check/integer_check.py: %d rows, CHECKS=%d, BAD=0, FloatOps=0, EXIT=0' % (
-        len(re.findall(r'^[A-J] ', out, re.M)), CHECKER_CHECKS)
+        len(re.findall(r'^[A-I] ', out, re.M)), CHECKER_CHECKS)
 
 
 def has(text, word):
@@ -408,7 +408,7 @@ def check_docs(files):
             '%d public' % STMT_PINS['theorems']]
     each = pins + ['KARMA082@proton.me', '2026-12-26', 'd + N = r', '95', '96', '189', '1 \u2264 s', 'k \u2264 s',
                    '3 \u2264 s', 'def %d' % STMT_PINS['def'], 'inductive %d' % STMT_PINS['inductive']]
-    cites = ['10.5281/zenodo.24578155', 'arXiv:2612.34217', 'arXiv:1206.5501', 'arXiv:2611.23622', 'arXiv:2603.07280']
+    cites = ['10.5281/zenodo.24578155', '10.5281/zenodo.24774918', 'arXiv:2612.34217', 'arXiv:1206.5501', 'arXiv:2611.23622', 'arXiv:2603.07280']
     for name, text, want in (('README.md', readme, each + cites), ('PROOFS.md', proofs, each)):
         missing = [w for w in want if not has(text, w)]
         need(not missing, '%s lacks: %s' % (name, ', '.join(missing)))
@@ -749,7 +749,7 @@ PLANTED_IMPLICIT = '''import LocalAlgebraRank.PublicTheorem
 
 theorem LocalAlgebraRank.plantedImplicit (x : \u03b1) : x = x := rfl
 '''
-CHECKER_PLANTS = [('table', 'A'), ('certs', 'F'), ('witness', 'G'), ('json', 'G')]
+CHECKER_PLANTS = [('table', 'A'), ('certs', 'E'), ('witness', 'F'), ('json', 'F')]
 
 
 def attempt(why, check, *args):
@@ -846,8 +846,8 @@ def force_fail(tmp):
     for title, why, change in [
             ('docs: README.md alone, 5,590 -> 5,591', 'README.md lacks: 5,590',
              {'README.md': readme.replace(b'5,590', b'5,591')}),
-            ('docs: PROOFS.md alone, 11,403 -> 11,404', 'PROOFS.md lacks: 11,403',
-             {'PROOFS.md': proofs.replace(b'11,403', b'11,404')}),
+            ('docs: PROOFS.md alone, 11,024 -> 11,025', 'PROOFS.md lacks: 11,024',
+             {'PROOFS.md': proofs.replace(b'11,024', b'11,025')}),
             ('docs: PROOFS.md alone, 37 public -> 36 public', 'PROOFS.md lacks: 37 public',
              {'PROOFS.md': proofs.replace(b'37 public', b'36 public')}),
             ('docs: two rows of the README.md table swapped', 'order in README.md table differs',

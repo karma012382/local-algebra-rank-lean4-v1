@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this package, please cite it as below."
 type: software
 title: "local-algebra-rank-lean4: bilinear rank of the local algebras J_{s,k} in Lean 4"
-version: "1.0.0"
+version: "1.0.1"
 date-released: 2026-12-26
 license: MIT
 authors:

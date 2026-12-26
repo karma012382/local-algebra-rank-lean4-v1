@@ -8,10 +8,10 @@ Standard library only, integer arithmetic only (FloatOps=0).
                                               EXIT=3 if one is missed
   python check/integer_check.py --plant NAME  plant one fault only (used by verify.py)
 
-The rows are written from the mathematical definitions, not from the Lean proofs.  Row F and the
-last part of row G read the certificate lists and witness lists out of the Lean sources, to check
+The rows are written from the mathematical definitions, not from the Lean proofs.  Row E and the
+last part of row F read the certificate lists and witness lists out of the Lean sources, to check
 that the counts stated in README.md / PROOFS.md and the witnesses used by the Lean proofs are the
-ones checked here.
+ones checked here.  No placement solver or branch-search code is included.
 
   A  multiplication table of J_{s,k} = K[X,e]/(X^s, e^2, X^k e) (rule `jprodK`): equal to the
      monomial model; commutative, unital and associative for 1 <= s <= 9, 0 <= k <= s; for k = 2
@@ -23,18 +23,16 @@ ones checked here.
   C  Theorem M chains: every step of the path (s,k) -> (s,k0) -> (s0,k0) is a map of row B.
   D  reductions: over F_2 every 2 <= k <= s with s + k >= 6 dominates (4,2) or (3,3) with excess
      >= 1; over every field every 2 <= k <= s with 3 <= s dominates (3,2); (2,2) does not.
-  E  F_2 no-placement search (no certificate): for J_{4,2} and J_{3,3} (both n = 6) no pair of the
-     189 pairs (a, b) with 1 in span{a, b} admits a placement; control: J_{3,2} has an open pair.
-  F  Lean certificate lists (read from the sources): 96 entries each = 95 classes under the swap
+  E  Lean certificate lists (read from the sources): 96 entries each = 95 classes under the swap
      (a,b) <-> (b,a) plus one duplicate class {(0,1), (1,0)}; together they cover all 189 pairs.
-  G  witness tensors: F_2 J_{4,2} 13 terms, F_4 J_{3,3} 12, F_5 J_{2,2} 7, F_2 J_{1,0} 1 (all
+  F  witness tensors: F_2 J_{4,2} 13 terms, F_4 J_{3,3} 12, F_5 J_{2,2} 7, F_2 J_{1,0} 1 (all
      n^3 cells); F_5 J_{4,3} 14 and F_7 J_{4,4} 16 (JSON files in this folder); the Lean lists
      w13u/w13v/w13w, w12u/w12v/w12w, w7u/w7v/w7w are the lists checked here.
-  H  the 2(s+2)-term construction for J_{s,2} (interpolation at 2s - 6 points) over
+  G  the 2(s+2)-term construction for J_{s,2} (interpolation at 2s - 6 points) over
      F_2, F_3, F_4, F_5, F_7, F_8, F_9, F_16 and Q: exact n^3 tensor whenever |K| >= 2s - 5.
-  I  characteristic 2: the elements w43 / w44 square to 0 over F_2 and F_4 (all elements);
+  H  characteristic 2: the elements w43 / w44 square to 0 over F_2 and F_4 (all elements);
      control: over F_3 some w43 has nonzero square.
-  J  field laws of every finite field used (exhaustive) and of Q (sample).
+  I  field laws of every finite field used (exhaustive) and of Q (sample).
 """
 import ast
 import json
@@ -271,7 +269,7 @@ def check_reduce():
     return bad, f2, low
 
 
-# ---------------------------------------------------------------- E. F_2 placement search
+# ---------------------------------------------------------------- E. certificate lists in the Lean sources
 
 def bmul(s, k, x, y):
     r = 0
@@ -294,93 +292,8 @@ def sp2(w, x, y):
     return w == 0 or w == x or w == y or w == (x ^ y)
 
 
-def bits(m):
-    while m:
-        low = m & -m
-        yield low.bit_length() - 1
-        m ^= low
-
-
-def spans(vs, n):
-    basis = []
-    for v in vs:
-        for b in basis:
-            v = min(v, v ^ b)
-        if v:
-            basis.append(v)
-            if len(basis) == n:
-                return True
-    return False
-
-
-def no_placement(MUL, n, a, b):
-    """True if the pair (a, b) admits no placement (left n functionals a basis, right n functionals a
-    basis, all compatible, with the unit in position): arc consistency + functional branching, depth 2."""
-    N = 1 << n
-
-    def comp(l, r):
-        return sp2(MUL[l[0]][r[0]], l[1], r[1])
-    L = [(u, z) for u in range(1, N) for z in range(N) if comp((u, z), (1, b))]
-    R = [(v, z) for v in range(1, N) for z in range(N) if comp((1, a), (v, z))]
-    if PLANT == 'place' and (a, b) == (1, 2):
-        L = [(1 << t, 0) for t in range(n)]
-        R = [(1 << t, 0) for t in range(n)]
-
-        def comp(l, r):
-            return True
-    rows = [sum(1 << j for j, r in enumerate(R) if comp(l, r)) for l in L]
-    cols = [sum(1 << i for i, l in enumerate(L) if comp(l, r)) for r in R]
-
-    def refuted(aL, aR, depth):
-        while True:
-            nL = 0
-            for i in bits(aL):
-                if spans((R[j][0] for j in bits(rows[i] & aR)), n):
-                    nL |= 1 << i
-            nR = 0
-            for j in bits(aR):
-                if spans((L[i][0] for i in bits(cols[j] & nL)), n):
-                    nR |= 1 << j
-            if nL == aL and nR == aR:
-                break
-            aL, aR = nL, nR
-        if not spans((L[i][0] for i in bits(aL)), n) or not spans((R[j][0] for j in bits(aR)), n):
-            return True
-        if depth == 0:
-            return False
-        order = sorted(range(1, N), key=lambda psi: sum(1 for i in bits(aL) if par(psi, L[i][0])))
-        for psi in order:
-            if all(refuted(aL, aR & rows[i], depth - 1) for i in bits(aL) if par(psi, L[i][0])):
-                return True
-        return False
-    return refuted((1 << len(L)) - 1, (1 << len(R)) - 1, 2)
-
-
 def all_pairs(n):
     return [(a, b) for a in range(1 << n) for b in range(1 << n) if sp2(1, a, b)]
-
-
-def check_place():
-    out = {}
-    for s, k in ((4, 2), (3, 3)):
-        MUL = [[bmul(s, k, x, y) for y in range(64)] for x in range(64)]
-        pairs = all_pairs(6)
-        if PLANT == 'place':
-            pairs = [(1, 2)] + [p for p in pairs if p != (1, 2)][:5]
-        out[(s, k)] = (len(pairs), [p for p in pairs if not no_placement(MUL, 6, *p)])
-    M32 = [[bmul(3, 2, x, y) for y in range(32)] for x in range(32)]
-    open32 = None
-    for a in range(32):
-        for b in range(32):
-            if sp2(1, a, b) and not no_placement(M32, 5, a, b):
-                open32 = (a, b)
-                break
-        if open32:
-            break
-    return out, open32
-
-
-# ---------------------------------------------------------------- F. certificate lists in the Lean sources
 
 def read_lean(*parts):
     with open(os.path.join(LEAN, *parts), encoding='utf-8') as f:
@@ -871,43 +784,35 @@ def main():
     rows.append('D reductions: F_2 family %d cells -> (4,2)/(3,3); all-field floor %d cells -> (3,2)/(1,1) (s<70): BAD %d'
                 % (f2, low, bD))
     # E
-    res, open32 = check_place()
-    bE = sum(len(found) for _, found in res.values()) + (open32 is None)
-    bad += bE
-    checks += sum(n for n, _ in res.values()) + 1
-    rows.append('E F_2 no placement: J_{4,2} %d pairs (open %d), J_{3,3} %d pairs (open %d); control J_{3,2} open pair %s: BAD %d'
-                % (res[(4, 2)][0], len(res[(4, 2)][1]), res[(3, 3)][0], len(res[(3, 3)][1]),
-                   'none' if open32 is None else '%s' % (open32,), bE))
-    # F
     cres = check_certs()
-    bF = sum(r[4] for r in cres.values())
-    bad += bF
+    bE = sum(r[4] for r in cres.values())
+    bad += bE
     checks += 2
-    rows.append('F Lean certificate lists: ' + '; '.join(
+    rows.append('E Lean certificate lists: ' + '; '.join(
         '%s %d entries = %d swap classes, duplicate %s, covers 189: %s' % (
-            nm, r[0], r[1], r[2], r[3]) for nm, r in sorted(cres.items())) + ': BAD %d' % bF)
-    # G
+            nm, r[0], r[1], r[2], r[3]) for nm, r in sorted(cres.items())) + ': BAD %d' % bE)
+    # F
     wres = check_witnesses()
-    bG = sum(wres.values())
-    bad += bG
+    bF = sum(wres.values())
+    bad += bF
     checks += len(wres)
-    rows.append('G witnesses: ' + ', '.join('%s %d' % kv for kv in wres.items()) + ': BAD %d' % bG)
-    # H
-    bH, hc, skipped = check_upper()
-    bad += bH
+    rows.append('F witnesses: ' + ', '.join('%s %d' % kv for kv in wres.items()) + ': BAD %d' % bF)
+    # G
+    bG, hc, skipped = check_upper()
+    bad += bG
     checks += hc
-    rows.append('H J_{s,2} 2(s+2)-term construction: %d cells (|K| >= 2s-5) BAD %d; outside the threshold %d cells'
-                % (hc, bH, len(skipped)))
-    # I
-    bI, ic = check_char2()
-    bad += bI
+    rows.append('G J_{s,2} 2(s+2)-term construction: %d cells (|K| >= 2s-5) BAD %d; outside the threshold %d cells'
+                % (hc, bG, len(skipped)))
+    # H
+    bH, ic = check_char2()
+    bad += bH
     checks += ic + 1
-    rows.append('I char 2: w43/w44 square to 0 over F_2, F_4 (%d elements), control over F_3: BAD %d' % (ic, bI))
-    # J
-    bJ = sum(check_field(K) for K in FIELDS)
-    bad += bJ
+    rows.append('H char 2: w43/w44 square to 0 over F_2, F_4 (%d elements), control over F_3: BAD %d' % (ic, bH))
+    # I
+    bI = sum(check_field(K) for K in FIELDS)
+    bad += bI
     checks += len(FIELDS)
-    rows.append('J field laws (%d fields): BAD %d' % (len(FIELDS), bJ))
+    rows.append('I field laws (%d fields): BAD %d' % (len(FIELDS), bI))
     fo = float_ops()
     for r in rows:
         print(r)
@@ -917,7 +822,7 @@ def main():
     return 0 if (bad == 0 and fo == 0) else 1
 
 
-PLANT_NAMES = ('table', 'quot', 'chain', 'reduce', 'place', 'certs', 'witness', 'f4', 'f5', 'json', 'upper',
+PLANT_NAMES = ('table', 'quot', 'chain', 'reduce', 'certs', 'witness', 'f4', 'f5', 'json', 'upper',
                'char2', 'field')
 
 if __name__ == '__main__':

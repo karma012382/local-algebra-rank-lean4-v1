@@ -1,4 +1,4 @@
-# local-algebra-rank-lean4 (v1)
+# local-algebra-rank-lean4 (v1.0.1)
 
 Bilinear rank of the local algebras
 
@@ -90,8 +90,18 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
   `J_{2,2}`, `J_{3,3}` are the algebras `J_{2,2}`, `J_{3,3}` of this package, while [Pu]'s
   `J_{2,3} ≤ 11` (`k₀ = 2 < k = 3`) is outside its range `k ≤ s`.
 - **Automated lower bounds over small fields.** Chengu Wang [Wa] gives automated lower bounds
-  for bilinear complexity over finite fields (`F_2`, `F_3`; for example `R_{F_2}(⟨3,3,3⟩) ≥ 20`);
-  the algebras `J_{s,k}` do not appear there.
+  for bilinear complexity over finite fields (`F_2`, `F_3`; for example `R_{F_2}(⟨3,3,3⟩) ≥ 20`)
+  and lists `R_{F_2}(F_2[X]/(X^5)) = 11` (due to Covanov [Co], [Wa, Table 6]); the algebras
+  `J_{s,k}` do not appear in [Wa].
+- **Group algebras and short polynomial products over `F_2` (`Scientist42`).** Scientist42 [S42]
+  (December 3, 2026) reports Lean 4 proofs (standard axioms) and solver bounds for small
+  truncated polynomial products and group algebras over `F_2` and `F_3`, including
+  `R_{F_2}(F_2[V_4]) = 8` (Lean 4), `R_{F_2}(F_2[X]/(X^6)) = 14`, `R_{F_2}(F_2[X]/(X^7)) = 18`,
+  and the solver lower bound `R_{F_2}(F_2[C_4 × C_2]) ≥ 20`. Under the characteristic-2 change
+  of basis `X = g + 1`, `ε = h + 1`, one has `F_2[V_4] ≅ J_{2,2}` and
+  `F_2[C_4 × C_2] ≅ J_{4,4}`. In particular, `R_{F_2}(J_{2,2}) = 8` was already proved in Lean 4
+  by [S42], and combining [S42]'s solver lower bound `≥ 20` with Pokhriyal's upper bound `≤ 20`
+  [Po, Table V] yields `R_{F_2}(J_{4,4}) = 20` (not formalized in Lean here).
 - **`F_2` upper bounds.** Pokhriyal [Po, Table V] lists heuristic upper bounds over `F_2`:
   `J_{3,2} ≤ 10`, `J_{4,2} ≤ 13`, `J_{4,3} ≤ 16`, `J_{4,4} ≤ 20`, with no lower bounds and
   no optimality claim. For `R_{F_2}(J_{4,2}) = 13`, the contribution here is the lower bound
@@ -105,9 +115,16 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
   that classification.
 - **Peeling.** That a nilpotent ideal can be peeled off at a cost of two terms per dimension
   is the general principle of Alder and Strassen [AS, Lemma 2]; see also
-  [BCS, Prop. 17.20]. What is added here is Theorem M (peeling `J_{s,k}` in both directions,
-  `s` and `k`, so that the excess is monotone in `(s, k)`), the `F_2` infinite family
-  `f2_below_threshold_all`, and the axiom-free formalization.
+  [BCS, Prop. 17.20]. Peeling the `ε`-block (`k` dimensions) from `J_{s,k}` leaves
+  `T_s = K[X]/(X^s)`, so `R(J_{s,k}) ≥ R(T_s) + 2k`. Over `F_2`, published lower bounds
+  `R_{F_2}(T_5) = 11` ([Co], [Wa, Table 6]) and `R_{F_2}(T_6) = 14`, `R_{F_2}(T_7) = 18` ([S42])
+  therefore already imply `R_{F_2}(J_{s,k}) ≥ 2(s+k) + 1` for all `s ≥ 5` (and stronger bounds
+  for `s ≥ 6`, `s ≥ 7`, as well as `2(s+k) + 4` for `s, k ≥ 4` from [S42]'s `F_2[C_4 × C_2] ≥ 20`).
+  Among the `F_2` lower bounds proved in this package, the three cells not implied by those
+  earlier `T_s` or group-algebra results are `J_{4,2} ≥ 13` (hence `R_{F_2}(J_{4,2}) = 13`),
+  `J_{3,3} ≥ 13`, and `J_{4,3} ≥ 15` (one peeling step from either). Theorem M (`j_excess_mono`)
+  and `f2_below_threshold_all` package two-direction peeling and the infinite `F_2` family as a
+  self-contained, Mathlib-free, axiom-free Lean 4 formalization.
 - **Placements.** The `2n` placement criterion is due to Lysikov [Ly]; `lemma3` is an
   elementary commutative form of the direction used here. The algebras `J_{s,k}` do not
   appear in [Ly].
@@ -126,13 +143,15 @@ mechanized in this Lean 4 package** (they come from a separate exhaustive intege
 computation, not included): `R_{F_3}(J_{4,3}) = 15`, `R_{F_3}(J_{5,2}) = 15`,
 `R_{F_4}(J_{4,3}) ≥ 15`, `R_{F_3}(J_{4,4}) ≥ 18`.
 
-Open or not formalized:
+Open or not formalized in this package:
 
-- `R_{F_2}(J_{3,3})`: Lean proves `≥ 13`; the value `14` is not in Lean.
-- `R_{F_2}(J_{2,2}) ∈ {7, 8}`: not decided here.
-- Characteristic 2: whether `J_{4,3}` and `J_{4,4}` admit any placement (so whether
-  `R = 2n` there) is open; `j43_char2_sq_collapse` and `j44_char2_sq_collapse` only show that
-  the configuration used for the upper bounds degenerates.
+- `R_{F_2}(J_{3,3})`: Lean proves `≥ 13`; an exact value over `F_2` is not formalized here.
+- `R_{F_2}(J_{2,2})`: under `X = g + 1`, `ε = h + 1` in characteristic 2, `J_{2,2} ≅ F_2[V_4]`;
+  Scientist42 [S42] proved `R_{F_2}(F_2[V_4]) = 8` in Lean 4 (standard axioms). Not formalized here.
+- Characteristic 2: `J_{4,4} ≅ F_2[C_4 × C_2]` has solver lower bound `≥ 20` in [S42] and upper
+  bound `≤ 20` in [Po, Table V] (neither formalized in Lean here); for arbitrary characteristic-2
+  fields, `j43_char2_sq_collapse` and `j44_char2_sq_collapse` only show that the configuration
+  used for the characteristic `≠ 2` upper bounds degenerates.
 
 ## How to verify
 
@@ -147,7 +166,7 @@ Lean 4.37.1), Python 3.8 or later, about 9 GB of free memory for `nanoda`. Then,
 and toolchain checks; `SHA256SUMS.txt`; a text hygiene check of every file (UTF-8 without byte
 order mark, one line-ending style, no control or invisible characters, ASCII file names); a
 static check of the Lean sources (no `sorry`, `axiom`, `native_decide`, `unsafe`, ...; imports only inside the
-package); the integer checker `check/integer_check.py` (`CHECKS=11,403`, `BAD=0`,
+package); the integer checker `check/integer_check.py` (`CHECKS=11,024`, `BAD=0`,
 `FloatOps=0`); a serial `lake build` (one module at a time, `autoImplicit=false`,
 `warningAsError=true`); `#print axioms` for all 37 public theorems; the direct axiom scan
 `tools/AxiomScan.lean` over all `5,590` declarations (`3,611` theorems) of the 86 modules:
@@ -182,10 +201,15 @@ about 15 minutes: build about 7 minutes, `leanchecker` about 5 minutes, `nanoda`
   Springer, 1997, Prop. 17.20.
 - [Bl02] M. Bläser, CCC 2002, Thm 10. [Bl03] M. Bläser, STACS 2003, Thm 1.
   [Bl05] M. Bläser, SIAM J. Comput. (2004/05), Thm 1.
+- [Co] S. Covanov, `R_{F_2}(F_2[X]/(X^5)) = 11`, as cited in [Wa, Table 6].
 - [dG78], [dG83] H. F. de Groote, 1978, 1983.
 - [Ly] V. Lysikov, Discrete Math. Appl. 22 (2012); arXiv:1206.5501.
 - [Po] Pokhriyal, arXiv:2612.34217 (December 2026), Table V.
 - [Pu] Pullagurla, Zenodo, doi:10.5281/zenodo.24578155 (November 2026).
+- [S42] Scientist42, *Certified Bilinear Rank Bounds and Multiplication Schemes for Small
+  Polynomial Products, Matrices, and Tensors over F2 and F3*, Zenodo,
+  doi:10.5281/zenodo.24774918 (December 2026);
+  https://github.com/scientist42-lab/f2-short-product-schemes.
 - [Sp] Spiizer, arXiv:2611.23622 (November 2026), Thm D.5, Cor. D.7.
 - [Wa] Chengu Wang, *Automated Lower Bounds for Bilinear Complexity over Finite Fields*,
   arXiv:2603.07280 (2026).

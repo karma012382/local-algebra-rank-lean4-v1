@@ -232,17 +232,16 @@ Theorems: `f2_j33_no12`, `f2_j33_lower`, `f2_below_threshold_all`, `f4_j33_exact
 | `leanexport` | the 406 declarations used by no other declaration of the package; every package declaration is in the export; no axiom entries (three opaque constants of Lean's core library, `Lean.Macro.MethodsRefPointed`, `Lean.Syntax.getHeadInfo?`, `Lean.Syntax.getTailPos?`, reached only from the expansion functions of the tactic macros) |
 | `leanchecker --from-export` | Lean default kernel accepts the solution |
 | `nanoda`, `permitted_axioms []` | `6,597` declarations checked with no errors |
-| `check/integer_check.py` | `CHECKS=11,403`, `BAD=0`, `FloatOps=0` |
+| `check/integer_check.py` | `CHECKS=11,024`, `BAD=0`, `FloatOps=0` |
 
-Rows of `check/integer_check.py` (exact integer arithmetic, standard library only):
+Rows of `check/integer_check.py` (exact integer arithmetic, standard library only; pure table and
+certificate checks, no placement solver):
 A tables of `J_{s,k}` (`1 ≤ s ≤ 9`, `0 ≤ k ≤ s`) against the monomial model, commutativity,
 unit, associativity, non-associativity for `k = s + 1`; B the quotient maps of Theorem M and
 six cells violating its hypotheses; C the chains of Theorem M (825 tuples); D the reductions
-of Sections 8 and 9 (`s < 70`); E a search without certificates that re-finds that none of the
-`189` pairs admits a placement, for `J_{4,2}` and `J_{3,3}` over `F_2` (control: `J_{3,2}` has an
-open pair); F the certificate lists in the Lean sources (`96` entries each, `95` classes, the
-duplicate `(0,1)`/`(1,0)`, covering all 189 pairs); G the witnesses (`F_2` 13 terms,
-`F_4` 12, `F_5` 7, `F_2` 1, `F_5` 14, `F_7` 16) and that the Lean lists are the ones checked;
-H the construction of Section 2 over `F_2`, `F_3`, `F_4`, `F_5`, `F_7`, `F_8`, `F_9`, `F_16`
-and `Q` (38 cells with `|K| ≥ 2s − 5`); I the squares of `w43`, `w44` over `F_2`, `F_4`;
-J field laws.
+of Sections 8 and 9 (`s < 70`); E the certificate lists in the Lean sources (`96` entries each,
+`95` classes, the duplicate `(0,1)`/`(1,0)`, covering all 189 pairs); F the witnesses (`F_2` 13
+terms, `F_4` 12, `F_5` 7, `F_2` 1, `F_5` 14, `F_7` 16) and that the Lean lists are the ones
+checked; G the construction of Section 2 over `F_2`, `F_3`, `F_4`, `F_5`, `F_7`, `F_8`, `F_9`,
+`F_16` and `Q` (38 cells with `|K| ≥ 2s − 5`); H the squares of `w43`, `w44` over `F_2`, `F_4`;
+I field laws.
