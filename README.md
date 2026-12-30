@@ -180,3 +180,7 @@ Lean 4.37.1 toolchain used here; if one is missing, `verify.py` prints an explic
 - [Wa] Chengu Wang, *Automated Lower Bounds for Bilinear Complexity over Finite Fields*,
   arXiv:2603.07280 (2026).
 - [Wi77], [Wi79], [Wi80] S. Winograd, 1977, 1979, 1980.
+
+## Contact
+
+If you build on these results, please cite this release and let us know: https://thebenchmarque.com/karma-research#krForm
