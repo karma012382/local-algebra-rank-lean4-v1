@@ -69,14 +69,9 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
    `(a, b)` of positions of the unit; there are `189` pairs with `1 ∈ span{a, b}`. Each
    certificate list has `96` entries: the `95` classes of pairs under the swap
    `(a, b) ↔ (b, a)` plus one duplicate class, `(0,1)` and `(1,0)`, which are both listed.
-3. The definitions used by the public statements are counted as measured by
-   `tools/Statements.lean`: `71 definitions` = `def 67` + `inductive 4` (this counts the
-   auxiliary definitions Lean generates for pattern matching and structural recursion, such
-   as `F2.add.match_1` and `fsum._f`, and the class `Field'` and the structure `CAlg` among
-   the inductive types).
-4. `j_peel_s` needs `1 ≤ s` (counterexample `peel_s_needs_pos`); `mulJK_assoc` needs `k ≤ s`
+3. `j_peel_s` needs `1 ≤ s` (counterexample `peel_s_needs_pos`); `mulJK_assoc` needs `k ≤ s`
    (for `k = s + 1 ≥ 3` the table is not associative; `check/integer_check.py` row A).
-5. `jsk_lower_all_fields` needs `3 ≤ s`: the bound fails for `(s, k) = (2, 2)` since
+4. `jsk_lower_all_fields` needs `3 ≤ s`: the bound fails for `(s, k) = (2, 2)` since
    `R_{F_5}(J_{2,2}) = 7` (`j22_f5_exact_7`, `j22_ge8_fails_F5`). In characteristic ≠ 2,
    `J_{2,2} ≅ K[u, v]/(uv, u² + v²)` with `u = X + ε`, `v = X − ε`.
 
@@ -91,8 +86,7 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
   `J_{2,3} ≤ 11` (`k₀ = 2 < k = 3`) is outside its range `k ≤ s`.
 - **Automated lower bounds over small fields.** Chengu Wang [Wa] gives automated lower bounds
   for bilinear complexity over finite fields (`F_2`, `F_3`; for example `R_{F_2}(⟨3,3,3⟩) ≥ 20`)
-  and lists `R_{F_2}(F_2[X]/(X^5)) = 11` (due to Covanov [Co], [Wa, Table 6]); the algebras
-  `J_{s,k}` do not appear in [Wa].
+  and lists `R_{F_2}(F_2[X]/(X^5)) = 11` (due to Covanov [Co], [Wa, Table 6]).
 - **Group algebras and short polynomial products over `F_2` (`Scientist42`).** Scientist42 [S42]
   (December 3, 2026) reports Lean 4 proofs (standard axioms) and solver bounds for small
   truncated polynomial products and group algebras over `F_2` and `F_3`, including
@@ -101,7 +95,7 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
   of basis `X = g + 1`, `ε = h + 1`, one has `F_2[V_4] ≅ J_{2,2}` and
   `F_2[C_4 × C_2] ≅ J_{4,4}`. In particular, `R_{F_2}(J_{2,2}) = 8` was already proved in Lean 4
   by [S42], and combining [S42]'s solver lower bound `≥ 20` with Pokhriyal's upper bound `≤ 20`
-  [Po, Table V] yields `R_{F_2}(J_{4,4}) = 20` (not formalized in Lean here).
+  [Po, Table V] yields `R_{F_2}(J_{4,4}) = 20`.
 - **`F_2` upper bounds.** Pokhriyal [Po, Table V] lists heuristic upper bounds over `F_2`:
   `J_{3,2} ≤ 10`, `J_{4,2} ≤ 13`, `J_{4,3} ≤ 16`, `J_{4,4} ≤ 20`, with no lower bounds and
   no optimality claim. For `R_{F_2}(J_{4,2}) = 13`, the contribution here is the lower bound
@@ -126,32 +120,16 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
   and `f2_below_threshold_all` package two-direction peeling and the infinite `F_2` family as a
   self-contained, Mathlib-free, axiom-free Lean 4 formalization.
 - **Placements.** The `2n` placement criterion is due to Lysikov [Ly]; `lemma3` is an
-  elementary commutative form of the direction used here. The algebras `J_{s,k}` do not
-  appear in [Ly].
+  elementary commutative form of the direction used here.
 - **Thresholds in the size of the field.** For univariate polynomial multiplication and
   related problems, the rank depends on the size of the field (Winograd [Wi77, Wi79, Wi80],
   de Groote [dG78, dG83]); Spiizer [Sp, Thm D.5, Cor. D.7] gives thresholds for complete
-  products. Those results concern univariate or complete polynomial multiplication, not
-  `J_{s,k}`; the threshold `|K| ≥ 2s − 5` of `j2_upper` is of the same nature.
-- **Limits of this comparison.** The final (paywalled) journal versions of the cited papers
-  were not read; the citations refer to the theorem numbers given.
+  products. Those results concern univariate or complete polynomial multiplication;
+  the threshold `|K| ≥ 2s − 5` of `j2_upper` is of the same nature.
 
-## Not mechanized in this package; open boundaries
+## Open question
 
-Only the Lean 4 theorems above are main results of this package. The following are **not
-mechanized in this Lean 4 package** (they come from a separate exhaustive integer
-computation, not included): `R_{F_3}(J_{4,3}) = 15`, `R_{F_3}(J_{5,2}) = 15`,
-`R_{F_4}(J_{4,3}) ≥ 15`, `R_{F_3}(J_{4,4}) ≥ 18`.
-
-Open or not formalized in this package:
-
-- `R_{F_2}(J_{3,3})`: Lean proves `≥ 13`; an exact value over `F_2` is not formalized here.
-- `R_{F_2}(J_{2,2})`: under `X = g + 1`, `ε = h + 1` in characteristic 2, `J_{2,2} ≅ F_2[V_4]`;
-  Scientist42 [S42] proved `R_{F_2}(F_2[V_4]) = 8` in Lean 4 (standard axioms). Not formalized here.
-- Characteristic 2: `J_{4,4} ≅ F_2[C_4 × C_2]` has solver lower bound `≥ 20` in [S42] and upper
-  bound `≤ 20` in [Po, Table V] (neither formalized in Lean here); for arbitrary characteristic-2
-  fields, `j43_char2_sq_collapse` and `j44_char2_sq_collapse` only show that the configuration
-  used for the characteristic `≠ 2` upper bounds degenerates.
+The exact value of `R_{F_2}(J_{3,3})` is left open here (Lean proves `≥ 13`).
 
 ## How to verify
 
@@ -161,8 +139,8 @@ Lean 4.37.1), Python 3.8 or later, about 9 GB of free memory for `nanoda`. Then,
     python verify.py               # all checks; ends with BAD=0 and EXIT=0
     python verify.py --force-fail  # plants faults one at a time; ends with EXIT=1
 
-(`python3` where `python` is not Python 3.) `verify.py` prints ASCII only and needs no
-`-X utf8` on Windows. It runs, in order: file
+(`python3` where `python` is not Python 3.) `verify.py`
+runs, in order: file
 and toolchain checks; `SHA256SUMS.txt`; a text hygiene check of every file (UTF-8 without byte
 order mark, one line-ending style, no control or invisible characters, ASCII file names); a
 static check of the Lean sources (no `sorry`, `axiom`, `native_decide`, `unsafe`, ...; imports only inside the
@@ -187,7 +165,8 @@ about 15 minutes: build about 7 minutes, `leanchecker` about 5 minutes, `nanoda`
   arithmetic tactics), `MatrixKit`, `ReindexKit`, `NilPeel`, `TightPlusOne`, `PencilKit`,
   `CyclicKit` (general tools), `Js2` (`J_{s,2}`, placement lemma, `F_2` certificates),
   `J4k` (`J_{4,3}`, `J_{4,4}`), `Jsk` (`J_{s,k}`, Theorem M, `F_2` family, small fields).
-- `STATEMENTS.txt` — exact text of the 37 public statements and the 71 definitions they use.
+- `STATEMENTS.txt` — exact text of the 37 public statements and the 71 definitions they use
+  (`def 67`, `inductive 4`).
 - `tools/AxiomScan.lean`, `tools/Statements.lean` — the scan and the statement printer.
 - `check/integer_check.py` — independent exact-integer checks; `check/*.json` — explicit
   `F_5` 14-term and `F_7` 16-term decompositions of `J_{4,3}` and `J_{4,4}`.
