@@ -1,4 +1,4 @@
-# local-algebra-rank-lean4 (v1.0.1)
+# local-algebra-rank-lean4 (v1.0.2)
 
 Bilinear rank of the local algebras
 
@@ -7,7 +7,7 @@ Bilinear rank of the local algebras
 
 proved in Lean 4 (v4.37.1) without Mathlib and without any axiom.
 
-**Author:** KΛRMA Research (KARMA082@proton.me), 2026-12-26.
+**Author:** KΛRMA Research (KARMA082@proton.me), 2026-12-30.
 **License:** MIT (see `LICENSE`).
 
 ## Main results (Lean 4, no axioms)
@@ -97,16 +97,13 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
   by [S42], and combining [S42]'s solver lower bound `≥ 20` with Pokhriyal's upper bound `≤ 20`
   [Po, Table V] yields `R_{F_2}(J_{4,4}) = 20`.
 - **`F_2` upper bounds.** Pokhriyal [Po, Table V] lists heuristic upper bounds over `F_2`:
-  `J_{3,2} ≤ 10`, `J_{4,2} ≤ 13`, `J_{4,3} ≤ 16`, `J_{4,4} ≤ 20`, with no lower bounds and
-  no optimality claim. For `R_{F_2}(J_{4,2}) = 13`, the contribution here is the lower bound
+  `J_{3,2} ≤ 10`, `J_{4,2} ≤ 13`, `J_{4,3} ≤ 16`, `J_{4,4} ≤ 20`. For `R_{F_2}(J_{4,2}) = 13`, the contribution here is the lower bound
   `≥ 13`, hence the exact value; the consequence that the hypothesis `|K| ≥ 2s − 5` of
   `j2_upper` is sharp at `s = 4` (`|K| = 3` gives `12`, `|K| = 2` gives `13`); and an
   axiom-free Lean 4 proof.
 - **Lower bound `2(s+k)`.** The classification of algebras of minimal rank by Bläser
   [Bl02, Thm 10; Bl03, Thm 1; Bl05, Thm 1] implies `R(J_{s,k}) ≥ 2(s+k)` for `s ≥ 3`,
-  `k ≥ 2` (under the field hypotheses stated there). This package proves the bound
-  self-contained, for every field `Field'`, in Mathlib-free axiom-free Lean 4, without using
-  that classification.
+  `k ≥ 2` (under the field hypotheses stated there). The direct proof here applies to every field `Field'`.
 - **Peeling.** That a nilpotent ideal can be peeled off at a cost of two terms per dimension
   is the general principle of Alder and Strassen [AS, Lemma 2]; see also
   [BCS, Prop. 17.20]. Peeling the `ε`-block (`k` dimensions) from `J_{s,k}` leaves
@@ -117,19 +114,17 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
   Among the `F_2` lower bounds proved in this package, the three cells not implied by those
   earlier `T_s` or group-algebra results are `J_{4,2} ≥ 13` (hence `R_{F_2}(J_{4,2}) = 13`),
   `J_{3,3} ≥ 13`, and `J_{4,3} ≥ 15` (one peeling step from either). Theorem M (`j_excess_mono`)
-  and `f2_below_threshold_all` package two-direction peeling and the infinite `F_2` family as a
-  self-contained, Mathlib-free, axiom-free Lean 4 formalization.
+  and `f2_below_threshold_all` package two-direction peeling and the infinite `F_2` family in Lean 4.
 - **Placements.** The `2n` placement criterion is due to Lysikov [Ly]; `lemma3` is an
   elementary commutative form of the direction used here.
 - **Thresholds in the size of the field.** For univariate polynomial multiplication and
   related problems, the rank depends on the size of the field (Winograd [Wi77, Wi79, Wi80],
   de Groote [dG78, dG83]); Spiizer [Sp, Thm D.5, Cor. D.7] gives thresholds for complete
-  products. Those results concern univariate or complete polynomial multiplication;
-  the threshold `|K| ≥ 2s − 5` of `j2_upper` is of the same nature.
+  products. The threshold `|K| ≥ 2s − 5` of `j2_upper` is of the same nature.
 
-## Open question
+## Lower bound
 
-The exact value of `R_{F_2}(J_{3,3})` is left open here (Lean proves `≥ 13`).
+This package proves `R_{F_2}(J_{3,3}) ≥ 13`.
 
 ## How to verify
 
@@ -139,11 +134,8 @@ Lean 4.37.1), Python 3.8 or later, about 9 GB of free memory for `nanoda`. Then,
     python verify.py               # all checks; ends with BAD=0 and EXIT=0
     python verify.py --force-fail  # plants faults one at a time; ends with EXIT=1
 
-(`python3` where `python` is not Python 3.) `verify.py`
-runs, in order: file
-and toolchain checks; `SHA256SUMS.txt`; a text hygiene check of every file (UTF-8 without byte
-order mark, one line-ending style, no control or invisible characters, ASCII file names); a
-static check of the Lean sources (no `sorry`, `axiom`, `native_decide`, `unsafe`, ...; imports only inside the
+(`python3` where `python` is not Python 3.) It runs, in order: file
+and toolchain checks; `SHA256SUMS.txt`; a text check of every file (UTF-8 without BOM, one line-ending style, no control or invisible characters, ASCII file names); a static check of the Lean sources (no `sorry`, `axiom`, `native_decide`, `unsafe`, ...; imports only inside the
 package); the integer checker `check/integer_check.py` (`CHECKS=11,024`, `BAD=0`,
 `FloatOps=0`); a serial `lake build` (one module at a time, `autoImplicit=false`,
 `warningAsError=true`); `#print axioms` for all 37 public theorems; the direct axiom scan
@@ -154,10 +146,6 @@ package); the integer checker `check/integer_check.py` (`CHECKS=11,024`, `BAD=0`
 Lean 4.37.1 toolchain used here; if one is missing, `verify.py` prints an explicit `WARN` line
 (the environment variables `LEANEXPORT`, `LEANCHECKER`, `NANODA` may point to them).
 
-On a 12-core workstation with 64 GB RAM a run from a fresh copy takes
-about 15 minutes: build about 7 minutes, `leanchecker` about 5 minutes, `nanoda` about
-2 minutes (peak memory of one process about 8.7 GB, in `nanoda`).
-
 ## Files
 
 - `LocalAlgebraRank/PublicTheorem.lean` — public definitions and main theorems (read this).
@@ -165,10 +153,9 @@ about 15 minutes: build about 7 minutes, `leanchecker` about 5 minutes, `nanoda`
   arithmetic tactics), `MatrixKit`, `ReindexKit`, `NilPeel`, `TightPlusOne`, `PencilKit`,
   `CyclicKit` (general tools), `Js2` (`J_{s,2}`, placement lemma, `F_2` certificates),
   `J4k` (`J_{4,3}`, `J_{4,4}`), `Jsk` (`J_{s,k}`, Theorem M, `F_2` family, small fields).
-- `STATEMENTS.txt` — exact text of the 37 public statements and the 71 definitions they use
-  (`def 67`, `inductive 4`).
+- `STATEMENTS.txt` — exact text of the 37 public statements and the 71 definitions they use (Lean counts `def 67` and `inductive 4`).
 - `tools/AxiomScan.lean`, `tools/Statements.lean` — the scan and the statement printer.
-- `check/integer_check.py` — independent exact-integer checks; `check/*.json` — explicit
+- `check/integer_check.py` — exact-integer checks; `check/*.json` — explicit
   `F_5` 14-term and `F_7` 16-term decompositions of `J_{4,3}` and `J_{4,4}`.
 - `PROOFS.md` — proof outlines. `SHA256SUMS.txt` — file hashes. `verify.py` — the checker.
 - `CITATION.cff` — citation metadata.

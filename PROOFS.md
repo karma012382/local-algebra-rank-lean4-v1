@@ -1,6 +1,6 @@
 # Proof outlines
 
-KΛRMA Research (KARMA082@proton.me), 2026-12-26. Lean 4.37.1, no Mathlib, no axioms.
+KΛRMA Research (KARMA082@proton.me), 2026-12-30. Lean 4.37.1, no Mathlib, no axioms.
 
 Notation: `J_{s,k} = K[X, ε]/(X^s, ε², X^k ε)`, `n = s + k`, basis index `t < s` is `X^t`,
 index `s + t` (`t < k`) is `εX^t`. `R(A)` is the bilinear rank. The excess is
@@ -55,7 +55,7 @@ In the order of `LocalAlgebraRank/PublicTheorem.lean` (the same order as the tab
 
 `LocalAlgebraRank/PublicTheorem.lean` has three sections.
 
-1. **Definitions**, written from scratch: the class `Field'`; numerals; `fsum`, `dot`; the
+1. **Definitions** include the class `Field'`; numerals; `fsum`, `dot`; the
    tables `jprodK`, `jcoefK`, `jTK` and the product `mulJK K s k` of `J_{s,k}` (and the
    separate table `jprod`, `jcoef`, `jT`, `mulJ` of `J_{s,2}`); `BilinRankLE`,
    `ExactBilinRank`; the notions of the placement lemma (`bilT`, `Decomp`, `mv`, `Assoc`,
@@ -107,7 +107,7 @@ two corner terms pairing `X^{s−1}` with `1`, one term `X^{s−2} ⊗ X^{s−2}
 infinity), and one term `f_t ⊗ f_t ⊗ L_t` per point `t`, where `f_t` evaluates the `X`-part at
 `t` and the outputs `L_t` are interpolation polynomials for `Π_t (X − t)`. The identities are
 proved in Lean for a general field (`Js2.Upper`, `Js2.Interp`); `check/integer_check.py`
-row H recomputes the construction over nine fields. With `j2_lower` this gives `j2_exact`. For
+row G recomputes the construction over nine fields. With `j2_lower` this gives `j2_exact`. For
 `s = 3` there are no points, so `R(J_{3,2}) = 10` over every field (`j2_exact_s3`).
 
 ## 3. `R_{F_2}(J_{4,2}) = 13`
@@ -126,7 +126,7 @@ sums on all `64²` pairs). A placement fixes a pair `(a, b) = (z'_{k0}, z''_{l0}
 elimination steps with witness functionals, closed by branching of depth one) is checked by
 `decide +kernel`, and a coverage check confirms that every one of the 189 pairs, up to the
 swap `(a, b) ↔ (b, a)`, has a certificate. The list has `96` entries: `95` swap classes and
-one duplicate class (`(0,1)` and `(1,0)` are both listed). No `native_decide` is used.
+one duplicate class (`(0,1)` and `(1,0)` are both listed).
 
 The hypothesis `|K| ≥ 2s − 5` of `j2_upper` is therefore sharp at `s = 4`: `F_3` has 3
 elements and gives `12`, `F_2` has 2 and gives `13`.
@@ -139,7 +139,7 @@ residue map `θ`, units are exactly the `x` with `θ(x) ≠ 0`, columns of `E` a
 `(r + 1)`-term decomposition `(u, v, w)`. Conclusion `Plc T e`: bases `U`, `V` of `A` with
 `U_{k0} = V_{l0} = e`, and vectors `Z1_k`, `Z2_l` with `U_k V_l ∈ span{Z1_k, Z2_l}`.
 
-The proof avoids matroid partition: a selection lemma (`core_sel`) picks dual bases of the
+A selection lemma (`core_sel`) picks dual bases of the
 `u_t` on `m` and of the remaining `v_t`, an exchange step uses the hypothesis that there is no
 `r`-term decomposition, dual bases give the vectors `U`, `V`, and multiplying by inverses of
 units puts `e` into both bases.
@@ -166,8 +166,7 @@ two decompositions written out, and `check/integer_check.py` checks them on all 
 
 *Characteristic 2.* `(a2 X² + a3 X³ + c0 ε + ...)²` has only cross terms, all with
 coefficient `2`, and `X⁴ = 0`; so in characteristic 2 these elements square to 0, and the
-configuration above degenerates (`j43_char2_sq_collapse`, `j44_char2_sq_collapse`). This
-does not decide whether some other placement exists.
+configuration above degenerates (`j43_char2_sq_collapse`, `j44_char2_sq_collapse`).
 
 ## 6. The algebra `J_{s,k}`
 
@@ -224,7 +223,7 @@ Theorems: `f2_j33_no12`, `f2_j33_lower`, `f2_below_threshold_all`, `f4_j33_exact
 
 | Check | Result |
 |---|---|
-| text hygiene | every file: UTF-8 without byte order mark, one line-ending style, no control or invisible characters, ASCII file names |
+| text check | UTF-8 without BOM, one line-ending style, no control or invisible characters, ASCII file names |
 | static check | 86 modules, no `sorry`/`axiom`/`native_decide`/`unsafe`/`partial`/`opaque`/..., imports only inside the package |
 | `#print axioms` | all 37 public theorems: "does not depend on any axioms" |
 | `tools/AxiomScan.lean` | 86 modules, `5,590` declarations (`3,611` theorems), 54 compiler auxiliaries (`_unsafe_rec`) left out, `6,511` constants reached, 0 axioms |
@@ -234,8 +233,7 @@ Theorems: `f2_j33_no12`, `f2_j33_lower`, `f2_below_threshold_all`, `f4_j33_exact
 | `nanoda`, `permitted_axioms []` | `6,597` declarations checked with no errors |
 | `check/integer_check.py` | `CHECKS=11,024`, `BAD=0`, `FloatOps=0` |
 
-Rows of `check/integer_check.py` (exact integer arithmetic, standard library only; pure table and
-certificate checks, no placement solver):
+Rows of `check/integer_check.py` (exact integer arithmetic, standard library only):
 A tables of `J_{s,k}` (`1 ≤ s ≤ 9`, `0 ≤ k ≤ s`) against the monomial model, commutativity,
 unit, associativity, non-associativity for `k = s + 1`; B the quotient maps of Theorem M and
 six cells violating its hypotheses; C the chains of Theorem M (825 tuples); D the reductions

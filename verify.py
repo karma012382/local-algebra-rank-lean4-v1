@@ -81,7 +81,7 @@ name = "LocalAlgebraRank"
 roots = ["LocalAlgebraRank"]
 globs = ["LocalAlgebraRank", "LocalAlgebraRank.+"]
 '''
-CITATION_LINES = ['cff-version: 1.2.0', 'type: software', 'version: "1.0.1"', 'date-released: 2026-12-26',
+CITATION_LINES = ['cff-version: 1.2.0', 'type: software', 'version: "1.0.2"', 'date-released: 2026-12-30',
                   'license: MIT', '  - name: "K\u039bRMA Research"', '    email: KARMA082@proton.me']
 IGNORED_TOP = {'.git', '.lake', 'lake-manifest.json'}
 IGNORED_ANY = {'__pycache__'}
@@ -199,7 +199,7 @@ def check_files(files):
     need(not lost and any(ln.startswith('title: ') for ln in cff), 'CITATION.cff lacks: %s' % ', '.join(lost or ['title']))
     need(len(files) == LISTED_FILES + 1, '%d files found, expected %d' % (len(files), LISTED_FILES + 1))
     lean = [f for f in files if f.endswith('.lean')]
-    return ('%d files (%d Lean), toolchain %s, lakefile without dependencies, CITATION.cff (MIT, 2026-12-26)'
+    return ('%d files (%d Lean), toolchain %s, lakefile without dependencies, CITATION.cff (MIT, 2026-12-30)'
             % (len(files), len(lean), TOOLCHAIN))
 
 
@@ -406,7 +406,7 @@ def check_docs(files):
     pins = ['{:,}'.format(SCAN_PINS['decls']), '{:,}'.format(SCAN_PINS['theorems']), '{:,}'.format(NANODA_DECLS),
             '{:,}'.format(CHECKER_CHECKS), '%d definitions' % STMT_PINS['definitions'],
             '%d public' % STMT_PINS['theorems']]
-    each = pins + ['KARMA082@proton.me', '2026-12-26', 'd + N = r', '95', '96', '189', '1 \u2264 s', 'k \u2264 s',
+    each = pins + ['KARMA082@proton.me', '2026-12-30', 'd + N = r', '95', '96', '189', '1 \u2264 s', 'k \u2264 s',
                    '3 \u2264 s', 'def %d' % STMT_PINS['def'], 'inductive %d' % STMT_PINS['inductive']]
     cites = ['10.5281/zenodo.24578155', '10.5281/zenodo.24774918', 'arXiv:2612.34217', 'arXiv:1206.5501', 'arXiv:2611.23622', 'arXiv:2603.07280']
     for name, text, want in (('README.md', readme, each + cites), ('PROOFS.md', proofs, each)):
