@@ -96,11 +96,10 @@ multiplication tables, `F_5`, `F_7` as `Fin p` modulo `p`), with their field law
   `F_2[C_4 × C_2] ≅ J_{4,4}`. In particular, `R_{F_2}(J_{2,2}) = 8` was already proved in Lean 4
   by [S42], and combining [S42]'s solver lower bound `≥ 20` with Pokhriyal's upper bound `≤ 20`
   [Po, Table V] yields `R_{F_2}(J_{4,4}) = 20`.
-- **`F_2` upper bounds.** Pokhriyal [Po, Table V] lists heuristic upper bounds over `F_2`:
-  `J_{3,2} ≤ 10`, `J_{4,2} ≤ 13`, `J_{4,3} ≤ 16`, `J_{4,4} ≤ 20`. For `R_{F_2}(J_{4,2}) = 13`, the contribution here is the lower bound
-  `≥ 13`, hence the exact value; the consequence that the hypothesis `|K| ≥ 2s − 5` of
-  `j2_upper` is sharp at `s = 4` (`|K| = 3` gives `12`, `|K| = 2` gives `13`); and an
-  axiom-free Lean 4 proof.
+- **`F_2` upper bounds.** This package proves `R_{F_2}(J_{4,2}) ≥ 13`, which with the 13-term method in [Po, Table V] gives the exact value 13.
+  It also establishes that the hypothesis `|K| ≥ 2s − 5` of `j2_upper` is sharp at `s = 4` (`|K| = 3` gives `12`, `|K| = 2` gives `13`),
+  with an axiom-free Lean 4 proof. Pokhriyal [Po, Table V] also lists upper bounds over `F_2`:
+  `J_{3,2} ≤ 10`, `J_{4,2} ≤ 13`, `J_{4,3} ≤ 16`, `J_{4,4} ≤ 20`.
 - **Lower bound `2(s+k)`.** The classification of algebras of minimal rank by Bläser
   [Bl02, Thm 10; Bl03, Thm 1; Bl05, Thm 1] implies `R(J_{s,k}) ≥ 2(s+k)` for `s ≥ 3`,
   `k ≥ 2` (under the field hypotheses stated there). The direct proof here applies to every field `Field'`.
